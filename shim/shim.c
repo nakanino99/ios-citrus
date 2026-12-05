@@ -11,6 +11,7 @@
 #include "mmu.h"
 #include "loader.h"
 #include "ufs.h"
+void sd_probe(void);
 
 #define IMEM_RESTART_REASON	0x0c12565cUL	/* qcom,msm-imem@c125000 restart_reason@65c */
 #define RESTART_BOOTLOADER	0x77665500U
@@ -288,6 +289,7 @@ static void __attribute__((noreturn)) gold_main(uint64_t dtb)
 		con_hex2("SPEED", "silver=", (uint32_t)silver_ticks, "gold=", (uint32_t)gt);
 		delay_ms(1000);
 		con_skip();
+sd_probe();
 		con_str("LOADER", loader_boot(dtb));
 	}
 	for (;;)

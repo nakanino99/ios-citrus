@@ -1,0 +1,335 @@
+SWEET INTF1: 318 frames in 5 s (line 679, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET SURF: AegirPoster contiguous 161 pages ok in 35688 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 400, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 317 frames in 5 s (line 1776, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET SURF: AegirPoster contiguous 161 pages ok in 45042 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET SURF: AegirPoster contiguous 161 pages ok in 48886 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 1672, te_en 0x1)
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET USB: ue0 rx 81 tx 1812 frames
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 318 frames in 5 s (line 637, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET SURF: AegirPoster contiguous 161 pages ok in 7749 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 797, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 317 frames in 5 s (line 1895, te_en 0x1)
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144553 pages...  yielded 141 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23552
+vm_page_find_contiguous: zone_gc called... wired count is 23552
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 282 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23552
+vm_page_find_contiguous: zone_gc called... wired count is 23477
+SWEET SURF: AegirPoster contiguous 161 pages ok in 109139 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET SURF: AegirPoster contiguous 161 pages ok in 49953 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 319 frames in 5 s (line 1681, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 318 frames in 5 s (line 651, te_en 0x1)
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144594 pages...  yielded 142 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23509
+vm_page_find_contiguous: zone_gc called... wired count is 23509
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 283 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23509
+vm_page_find_contiguous: zone_gc called... wired count is 23478
+SWEET SURF: AegirPoster contiguous 161 pages failed in 129731 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 141 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23516
+vm_page_find_contiguous: zone_gc called... wired count is 23516
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 282 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23516
+vm_page_find_contiguous: zone_gc called... wired count is 23494
+SWEET SURF: AegirPoster contiguous 161 pages failed in 143392 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 513, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 141 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23522
+vm_page_find_contiguous: zone_gc called... wired count is 23522
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 282 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23522
+vm_page_find_contiguous: zone_gc called... wired count is 23474
+SWEET SURF: AegirPoster contiguous 161 pages ok in 120809 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 122, te_en 0x1)
+SWEET KEYS: key=0 down=1 pon=0x1 gpio4:c110=0x1
+SWEET HID: key 0x30 down (1 clients)
+SWEET SURF: AegirPoster contiguous 161 pages ok in 26828 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 26 arg0 2 in 3/0 out 0/0 -> 0x0
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">IOPMPowerSource</string><key>IOServiceNotificationUser</key><true/></dict> -> SweetBattery
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">IOPMPowerSource</string><key>IOServiceNotificationUser</key><true/></dict> -> SweetBattery
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">IOPMPowerSource</string><key>IOServiceNotificationUser</key><true/></dict> -> SweetBattery
+SWEET FB: panel sleep out, display on: done
+SWEET FB: panel level 0x133: done
+SWEET FB: display on
+RedwoodGPU: buffers: 0 made in 0 us each, 0 kept ones given again (86 MB kept)
+RedwoodGPU: 15 submissions in 81705 ms: 16 command buffers and 75 buffers named, 0 KB out of the cache in 1 us a submission; the GPU worked 2803 us on each of 15 (14 under 0.1 ms, 0 under 0.25, 0 under 0.5, 0 under 1, 0 under 2, 0 under 4, 1 longer; 42 msTopazGPU: pool now 294 MB, live 172 (allocs 218, frees 46)
+IOK SpringBoard: IOServiceFirstMatch <dict ID="0"><key>Unit</key><integer size="32" ID="1">0x0</integer><key>IOPropertyMatch</key><dict ID="2"><key>IOAVControllerUserInterfaceSupported</key><true/></dict><key>Location</key><string ID="3">External</string>SWEET KEYS: key=0 down=0 pon=0 gpio4:c110=0x1
+SWEET HID: key 0x30 up (1 clients)
+SWEET TOUCH: irq=0 r=-2 hdr=90 01 00 08 94 cc
+SWEET TOUCH: ft8719 n=1 id=9 ev=0 raw=8,1228 irq=0
+SWEET HID: touch 9 down at 8,1259 edge
+SWEET HID: touch 9 up at 8,1259 edge
+RedwoodGPU: client 0xfffffe1b8a751800 surface buffers made 64, now 133 buffers 133 MB
+SWEET AKS: SpringBoard sel 27 arg0 2 in 2/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 8 arg0 0 in 1/0 out 0/0 -> 0xe00002c7
+TopazGPU: pool now 281 MB, live 169 (allocs 218, frees 49)
+TopazGPU: pool now 267 MB, live 167 (allocs 218, frees 51)
+TopazGPU: pool now 259 MB, live 165 (allocs 218, frees 53)
+TopazGPU: pool now 250 MB, live 162 (allocs 218, frees 56)
+TopazGPU: pool now 236 MB, live 160 (allocs 218, frees 58)
+TopazGPU: pool now 226 MB, live 158 (allocs 218, frees 60)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+warning: creating writable mapping from IOMemoryDescriptor(kIODirectionOut) - use kIOMapReadOnly or change direction
+Backtrace 0xfffffe0007a79c68 0xfffffe0007b0b028 0xfffffe0007b1b4a4 0xfffffe0007b1c93c 0xfffffe0007a9af54 0xfffffe000748c07c 0xfffffe0007358934
+         can't perform kext scan: no kext summaryTopazGPU: pool now 238 MB, live 167 (allocs 229, frees 62)
+warning: creating writable mapping from IOMemoryDescriptor(kIODirectionOut) - use kIOMapReadOnly or change direction
+Backtrace 0xfffffe0007a79c68 0xfffffe0007b0b028 0xfffffe0007b1b4a4 0xfffffe0007b1c93c 0xfffffe0007a9af54 0xfffffe000748c07c 0xfffffe0007358934
+         can't perform kext scan: no kext summaryTopazGPU: pool now 247 MB, live 169 (allocs 231, frees 62)
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+TopazGPU: pool now 259 MB, live 171 (allocs 233, frees 62)
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+|backboardd| redwood-gl: CoreAnimation gives its function 17 numbers: 3 of 3, the first 0.720786 -0.0102688 -0.0102688 -0.0352073
+warning: creating writable mapping from IOMemoryDescriptor(kIODirectionOut) - use kIOMapReadOnly or change direction
+Backtrace 0xfffffe0007a79c68 0xfffffe0007b0b028 0xfffffe0007b1b4a4 0xfffffe0007b1c93c 0xfffffe0007a9af54 0xfffffe000748c07c 0xfffffe0007358934
+         can't perform kext scan: no kext summarywarning: creating writable mapping from IOMemoryDescriptor(kIODirectionOut) - use kIOMapReadOnly or change direction
+Backtrace 0xfffffe0007a79c68 0xfffffe0007b0b028 0xfffffe0007b1b4a4 0xfffffe0007b1c93c 0xfffffe0007a9af54 0xfffffe000748c07c 0xfffffe0007358934
+         can't perform kext scan: no kext summaryTopazGPU: pool now 274 MB, live 185 (allocs 247, frees 62)
+SWEET FB: swap 37 layer 0 surface 2 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+TopazGPU: pool now 286 MB, live 191 (allocs 253, frees 62)
+SWEET FB: swap 38 layer 0 surface 4 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+TopazGPU: pool now 297 MB, live 209 (allocs 271, frees 62)
+|backboardd| redwood-gl: frame 100: 453 GL calls, 63 draws, 350 triangles, 13 clears; 0 textures refilled from IOSurfaces (0 KB); 0 pictures copied out, 1 drawn in place; 25177 us (5508 handing on, 313 waiting, 0 copying out), 0 before it for the IOSurfacSWEET FB: swap 43 layer 0 surface 2 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+SWEET FB: swap 48 layer 0 surface 4 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET FB: swap 52 layer 0 surface 4 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET USB: ue0 rx 81 tx 1886 frames
+SWEET FB: swap 53 layer 0 surface 2 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+SWEET TOUCH: irq=0 r=-2 hdr=90 01 81 c5 09 20
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=453,2336 irq=0
+SWEET HID: touch 0 down at 453,2395 edge
+SWEET TOUCH: irq=0 r=-2 hdr=90 01 81 c5 09 20
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=453,2336 irq=0
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=453,2336 irq=1
+SWEET TOUCH: irq=0 r=-2 hdr=90 01 81 dd 08 e2
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=477,2274 irq=0
+SWEET AKS: SpringBoard sel 26 arg0 2 in 3/0 out 0/0 -> 0x0
+IOK SpringBoard: path IODeviceTree:/options -> none
+SWEET TOUCH: irq=0 r=-2 hdr=90 01 81 f4 08 7c
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=500,2172 irq=0
+SWEET TOUCH: irq=0 r=-2 hdr=90 01 81 f4 08 31
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=500,2097 irq=0
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=492,2021 irq=1
+SWEET AKS: SpringBoard sel 35 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=468,1823 irq=1
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET TOUCH: ft8719 n=1 id=0 ev=2 raw=440,1674 irq=1
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET TOUCH: irq=0 r=-2 hdr=90 00 41 8a 05 da
+SWEET HID: touch 0 up at 440,1716 edge
+SWEET AKS: contextstored sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: contextstored sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: biomed sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: biomed sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: contextstored sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: contextstored sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+TopazGPU: pool free #64 64 KB: in use 302 MB, allocs 295
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: SpringBoard sel 27 arg0 2 in 2/0 out 0/0 -> 0x0
+SWEET FB: swap 54 layer 0 surface 4 1080x2340 fmt 0x42475241 bpr 4352 a 0,0 1080x2340 b 0,0 1080x2340
+|backboardd| redwood-gl: a new kind of texture: compressed, internal format 0x93b0, format 0, type 0, 1080 x 2340
+SWEET AKS: SpringBoard sel 26 arg0 2 in 3/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 27 arg0 2 in 2/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 26 arg0 2 in 3/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 27 arg0 2 in 2/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 26 arg0 2 in 3/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 27 arg0 2 in 2/0 out 0/0 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+TopazGPU: pool free #96 64 KB: in use 300 MB, allocs 296
+RedwoodGPU: surface 1078 (423x423, 717408 bytes) not shared: phys 0xf69b0000, contiguous 16384 bytes, scanout slot -1, client memory
+|backboardd| redwood-gl: CoreAnimation gives its function 37 numbers: 7 of 2, the first 0.000613859 0 0.00229561 0
+|backboardd| redwood-gl: frame 120: 279 GL calls, 38 draws, 228 triangles, 1 clears; 0 textures refilled from IOSurfaces (0 KB); 0 pictures copied out, 1 drawn in place; 16379 us (1149 handing on, 185 waiting, 1 copying out), 0 before it for the IOSurfaceIOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">IOPlatformExpertDevice</string><key>IOServiceNotificationUser</key><true/></dict> -> IOPlatformExpertDevice
+IOK SpringBoard: path IODeviceTree:/arm-io -> IOPlatformDevice
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">AppleVXD375</string><key>IOServiceNotificationUser</key><true/></dict> -> none
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">AppleVXD390</string><key>IOServiceNotificationUser</key><true/></dict> -> none
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">AppleVXD393</string><key>IOServiceNotificationUser</key><true/></dict> -> none
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">AppleM2ScalerCSCDriver</string><key>IOServiceNotificationUser</key><true/></dict> -> none
+IOK SpringBoard: matching1 <dict ID="0"><key>IOProviderClass</key><string ID="1">AppleM2ScalerCSCDriver</string><key>IOServiceNotificationUser</key><true/></dict> -> none
+|SpringBoard| IOServiceMatchingfailed for: AppleM2ScalerCSCDriver
+|backboardd| redwood-gl: frame 140: 279 GL calls, 38 draws, 228 triangles, 1 clears; 0 textures refilled from IOSurfaces (0 KB); 0 pictures copied out, 1 drawn in place; 17875 us (1675 handing on, 367 waiting, 2 copying out), 0 before it for the IOSurfaceSWEET FPS: 34 frames in 1005 ms, longest gap 240 ms, 21 late; a frame: 0 us in present + latch, came 110828 us after the tick
+SWEET AKS: SpringBoard sel 26 arg0 2 in 3/0 out 0/0 -> 0x0
+SWEET AKS: SpringBoard sel 27 arg0 2 in 2/0 out 0/0 -> 0x0
+RedwoodGPU: buffers: 124 made in 0 us each, 7 kept ones given again (121 MB kept)
+RedwoodGPU: 214 submissions in 5156 ms: 1099 command buffers and 8942 buffers named, 46 KB out of the cache in 19 us a submission; the GPU worked 7237 us on each of 214 (16 under 0.1 ms, 0 under 0.25, 0 under 0.5, 0 under 1, 5 under 2, 102 under 4, 91 lon|backboardd| redwood-gl: frame 160: 253 GL calls, 41 draws, 190 triangles, 1 clears; 3 textures refilled from IOSurfaces (113 KB); 0 pictures copied out, 1 drawn in place; 32116 us (89 handing on, 282 waiting, 3 copying out), 1847 before it for the IOSurfSWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET AKS: Spotlight sel 0 arg0 0 in 0/0 out 0/0 -> 0x0
+SWEET AKS: Spotlight sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: Spotlight sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: Spotlight sel 7 arg0 0 in 1/0 out 1/0 -> 0x0
+SWEET AKS: Spotlight sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: Spotlight sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: Spotlight sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: Spotlight sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 439 frames in 5 s (line 1369, te_en 0x1)
+SWEET SURF: AegirPoster contiguous 161 pages ok in 6305 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 753, te_en 0x1)
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 318 frames in 5 s (line 1507, te_en 0x1)
+SWEET SURF: AegirPoster contiguous 161 pages ok in 45120 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET SURF: AegirPoster contiguous 161 pages ok in 24825 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET USB: setup 21 43 000e 0000 len 0
+SWEET USB: setup 21 43 000e 0000 len 0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET INTF1: 318 frames in 5 s (line 129, te_en 0x1)
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 318 frames in 5 s (line 1031, te_en 0x1)
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144591 pages...  yielded 142 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23128
+vm_page_find_contiguous: zone_gc called... wired count is 23128
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 283 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23128
+vm_page_find_contiguous: zone_gc called... wired count is 22992
+SWEET SURF: AegirPoster contiguous 161 pages ok in 117050 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET SURF: AegirPoster contiguous 161 pages ok in 42024 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 319 frames in 5 s (line 1136, te_en 0x1)
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 318 frames in 5 s (line 1705, te_en 0x1)
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144591 pages...  yielded 141 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23093
+vm_page_find_contiguous: zone_gc called... wired count is 23092
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 282 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23092
+vm_page_find_contiguous: zone_gc called... wired count is 23037
+SWEET SURF: AegirPoster contiguous 161 pages failed in 144552 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+RedwoodGPU: buffers: 1 made in 0 us each, 0 kept ones given again (145 MB kept)
+RedwoodGPU: 9 submissions in 34539 ms: 22 command buffers and 258 buffers named, 0 KB out of the cache in 3 us a submission; the GPU worked 3468 us on each of 9 (3 under 0.1 ms, 0 under 0.25, 0 under 0.5, 0 under 1, 2 under 2, 2 under 4, 2 longer; 31 ms ivm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 141 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23104
+vm_page_find_contiguous: zone_gc called... wired count is 23104
+vm_page_find_contiguous(num=161,low=4194303): found 0 pages at 0x3fffffffc000...scanned 144545 pages...  yielded 282 times...  dumped run 0 times... stole 0 pages... stole 0 compressed pages... wired count is 23104
+vm_page_find_contiguous: zone_gc called... wired count is 23063
+SWEET SURF: AegirPoster contiguous 161 pages failed in 88897 us
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET USB: ue0 rx 545 tx 2332 frames
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+RedwoodGPU: client hakios-metal-probe (open 2)
+TopazGPU: pool now 306 MB, live 236 (allocs 347, frees 111)
+RedwoodGPU: submission 644: 1 command buffers, the first at 0xaf590000, 18 words
+RedwoodGPU: submission 645: 1 command buffers, the first at 0xaf590000, 8 words
+RedwoodGPU: submission 646: 1 command buffers, the first at 0xaf590000, 71 words
+RedwoodGPU: submission 647: 1 command buffers, the first at 0xaf590000, 79 words
+TopazGPU: pool now 323 MB, live 259 (allocs 370, frees 111)
+TopazGPU: pool now 339 MB, live 260 (allocs 371, frees 111)
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+SWEET AKS: ReportCrash sel 17 arg0 0 in 1/0 out 0/4096 -> 0x0
+TopazGPU: pool in use 341 MB, peak 341 MB of 512 MB
+TopazGPU: pool free #128 64 KB: in use 345 MB, allocs 408
+TopazGPU: pool free #160 64 KB: in use 346 MB, allocs 447
+TopazGPU: pool now 351 MB, live 300 (allocs 488, frees 188)
+TopazGPU: pool free #192 64 KB: in use 358 MB, allocs 495
+TopazGPU: pool now 359 MB, live 318 (allocs 535, frees 217)
+TopazGPU: pool free #224 64 KB: in use 359 MB, allocs 542
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000

@@ -1,0 +1,863 @@
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-74- #include <arm64/proc_reg.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-75- #include <arm64/lowglobals.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-76-+#include <arm64/sweet_early.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-77- #include <arm/cpu_data_internal.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-78- #include <arm/misc_protos.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-79- #include <pexpert/arm64/boot.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-80-@@ -2145,6 +2146,8 @@ arm_vm_init(uint64_t memory_size, boot_args * args)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-81- 
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-82- 	ml_enable_monitor();
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-83- 
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-84-+	/* The framebuffer VA=PA mapping belongs to the outgoing TTBR0. */
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-85-+	sweet_early_disable();
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-86- 	set_mmu_ttb(invalid_ttep & TTBR_BADDR_MASK);
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-87- 
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-88- 	flush_mmu_tlb();
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-89-diff --git a/osfmk/arm64/start.s b/osfmk/arm64/start.s
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-90-index ccbb188..777aca4 100644
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-91---- a/osfmk/arm64/start.s
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-92-+++ b/osfmk/arm64/start.s
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-93-@@ -463,6 +463,25 @@ LEXT(start_first_cpu)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-94- 	mov		x20, x0
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-95- 	mov		x21, #0
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-96- 
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-97-+#if defined(SWEET)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-98-+	/* Stage 0: white 64x32 band, no stack or page tables needed. */
+xnu/patches/0010-sweet-early-framebuffer-debug.patch:99:+	MOV64	x0, (0x9c000000 + 2368 * 4320)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-100-+	mov		w1, #-1
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-101-+	mov		x2, #32
+xnu/patches/0010-sweet-early-framebuffer-debug.patch:102:+	mov		x4, #4320
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-103-+Lsweet_mark_row:
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-104-+	mov		x3, #64
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-105-+	mov		x5, x0
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-106-+Lsweet_mark_pixel:
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-107-+	str		w1, [x5], #4
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-108-+	subs	x3, x3, #1
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-109-+	b.ne	Lsweet_mark_pixel
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-110-+	add		x0, x0, x4
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-111-+	subs	x2, x2, #1
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-112-+	b.ne	Lsweet_mark_row
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-113-+	dsb		sy
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-114-+#endif
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-115-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-116- 	// Set low reset vector before attempting any loads
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-117- 	adrp	x0, EXT(LowExceptionVectorBase)@page
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-118- 	add		x0, x0, EXT(LowExceptionVectorBase)@pageoff
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-119-@@ -609,6 +628,23 @@ Lkernelcache_base_found:
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-120- 	lsr		x5,  x24, #(ARM_TT_L2_SHIFT)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-121- 	create_bootstrap_mapping x14, x15, x5, x3, x2, x9, x10, x11, x12, x13
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-122- 
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-123-+#if defined(SWEET)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-124-+	/*
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-125-+	 * Splash framebuffer: one 32MB Normal-NC block in the EXISTING V=P
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-126-+	 * L2 table. Both framebuffer and RAM use L1 index 0; another call to
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-127-+	 * create_bootstrap_mapping would replace the RAM L2 table.
+--
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-139-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-140- 	/* Ensure TTEs are visible */
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-141- 	dsb		ish
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-142- 
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-143-diff --git a/osfmk/arm64/sweet_early.c b/osfmk/arm64/sweet_early.c
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-144-new file mode 100644
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-145-index 0000000..8f4c808
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-146---- /dev/null
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-147-+++ b/osfmk/arm64/sweet_early.c
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-148-@@ -0,0 +1,130 @@
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-149-+/*
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-150-+ * Redmi Note 10 Pro bootstrap console. No allocation, locks, ADT parsing or
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-151-+ * per-CPU state: panic() can reach this before a current thread exists.
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-152-+ * start.s maps the splash framebuffer VA=PA as Normal Non-Cacheable memory.
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-153-+ * Stop using that mapping before arm_vm_init tears down bootstrap TTBR0.
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-154-+ */
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-155-+#include <arm64/sweet_early.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-156-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-157-+#if defined(SWEET)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-158-+#include <stdint.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-159-+#include <kern/misc_protos.h>
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-160-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-161-+#define EARLY_FB ((volatile uint32_t *)(uintptr_t)0x9c000000)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-162-+#define EARLY_WIDTH 1080u
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-163-+#define EARLY_HEIGHT 2400u
+xnu/patches/0010-sweet-early-framebuffer-debug.patch:164:+#define EARLY_STRIDE (4320u / 4)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-165-+#define EARLY_SCALE 2u
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-166-+#define EARLY_CELL_W (8u * EARLY_SCALE)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-167-+#define EARLY_CELL_H (16u * EARLY_SCALE)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-168-+#define EARLY_ROWS ((EARLY_HEIGHT - 32u) / EARLY_CELL_H)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-169-+#define EARLY_COLS (EARLY_WIDTH / EARLY_CELL_W)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-170-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-171-+extern unsigned char iso_font[256 * 16];
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-172-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-173-+/* Initialized data must remain writable until disable, including panics. */
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-174-+static unsigned int early_row, early_col;
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-175-+static unsigned int early_started, early_disabled, early_panicking;
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-176-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-177-+static void
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-178-+sweet_early_clear_row(void)
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-179-+{
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-180-+	for (unsigned int y = 0; y < EARLY_CELL_H; y++) {
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-181-+		volatile uint32_t *line = EARLY_FB + (early_row * EARLY_CELL_H + y) * EARLY_STRIDE;
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-182-+		for (unsigned int x = 0; x < EARLY_WIDTH; x++) {
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-183-+			line[x] = 0xff000000u;
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-184-+		}
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-185-+	}
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-186-+}
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-187-+
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-188-+void
+xnu/patches/0010-sweet-early-framebuffer-debug.patch-189-+sweet_early_putc(char c)
+--
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-83- 
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-84- #if defined(KERNEL_INTEGRITY_KTRR) || defined(KERNEL_INTEGRITY_CTRR)
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-85- 	/*
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-86-diff --git a/osfmk/arm64/sweet_early.c b/osfmk/arm64/sweet_early.c
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-87---- a/osfmk/arm64/sweet_early.c
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-88-+++ b/osfmk/arm64/sweet_early.c
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-89-@@ -2,7 +2,8 @@
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-90-  * Redmi Note 10 Pro bootstrap console. No allocation, locks, ADT parsing or
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-91-  * per-CPU state: panic() can reach this before a current thread exists.
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-92-  * start.s maps the splash framebuffer VA=PA as Normal Non-Cacheable memory.
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-93-- * Stop using that mapping before arm_vm_init tears down bootstrap TTBR0.
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-94-+ * arm_vm_init installs a reserved kernel VA alias before removing TTBR0;
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-95-+ * retain this console until the normal framebuffer serial console is ready.
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-96-  */
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-97- #include <arm64/sweet_early.h>
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-98- 
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-99-@@ -10,7 +11,8 @@
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-100- #include <stdint.h>
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-101- #include <kern/misc_protos.h>
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-102- 
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-103--#define EARLY_FB ((volatile uint32_t *)(uintptr_t)0x9c000000)
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-104-+static volatile uint32_t *early_fb = (volatile uint32_t *)(uintptr_t)0x9c000000;
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-105-+#define EARLY_FB early_fb
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-106- #define EARLY_WIDTH 1080u
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-107- #define EARLY_HEIGHT 2400u
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch:108: #define EARLY_STRIDE (4320u / 4)
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-109-@@ -87,18 +89,21 @@
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-110- void
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-111- sweet_early_mark(unsigned int stage, const char *label)
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-112- {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-113--	if (early_disabled || stage > 8) {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-114-+	if (early_disabled || stage > 20) {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-115- 		return;
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-116- 	}
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-117--	uint32_t color = 0xff00ff00u | (stage * 28u << 16);
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-118-+	uint32_t color = 0xff00ff00u | ((stage & 7u) * 32u << 16);
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-119- 	for (unsigned int y = EARLY_HEIGHT - 32; y < EARLY_HEIGHT; y++) {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-120--		for (unsigned int x = stage * 64; x < (stage + 1) * 64; x++) {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-121-+		for (unsigned int x = stage * 48; x < (stage + 1) * 48; x++) {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-122- 			EARLY_FB[y * EARLY_STRIDE + x] = color;
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-123- 		}
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-124- 	}
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-125- 	__asm__ volatile("dsb sy" ::: "memory");
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-126- 	sweet_early_string("SWEET EARLY ");
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-127--	sweet_early_putc((char)('0' + stage));
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-128-+	if (stage >= 10) {
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-129-+		sweet_early_putc((char)('0' + stage / 10));
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-130-+	}
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-131-+	sweet_early_putc((char)('0' + stage % 10));
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-132- 	sweet_early_string(": ");
+xnu/patches/0012-sweet-keep-debug-console-after-ttbr0.patch-133- 	sweet_early_string(label);
+--
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1055-+#define SWEET_FB_NOTIFY_TYPES           8
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1056-+#define SWEET_FB_NOTIFY_VSYNC           5
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1057-+#define SWEET_FB_VSYNC_US               16667
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1058-+#define SWEET_FB_DOT_PITCH              395     /* ppi, 6.67" 1080x2400 */
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1059-+#define SWEET_FB_FORMAT_BGRA            0x42475241
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1060-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1061-+class IOMobileFramebuffer : public IOService {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1062-+	OSDeclareDefaultStructors(IOMobileFramebuffer);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1063-+};
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1064-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1065-+OSDefineMetaClassAndStructors(IOMobileFramebuffer, IOService);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1066-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1067-+class IOMobileFramebufferUserClient;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1068-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1069-+class AppleCLCD : public IOMobileFramebuffer {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1070-+	OSDeclareDefaultStructors(AppleCLCD);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1071-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1072-+	IOWorkLoop         *fWorkLoop;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1073-+	IOTimerEventSource *fVsync;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1074-+	uint64_t            fVsyncCount;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1075-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1076-+	static void vsyncFired(OSObject *owner, IOTimerEventSource *sender);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1077-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1078-+public:
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1079-+	uint64_t      fPhys;
+xnu/patches/0046-sweet-iosurface-iomfb.patch:1080:+	uint32_t      fWidth, fHeight, fRowBytes;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1081-+	uintptr_t     fPixels;          /* kernel mapping of the panel memory */
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1082-+	IOMemoryMap  *fMap;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1083-+	SweetSurface *fSurface;         /* the panel memory as an IOSurface */
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1084-+	IOLock       *fLock;            /* swaps and client list */
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1085-+	OSArray      *fClients;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1086-+	uint32_t      fSwapID;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1087-+	bool          fConsolePaused;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1088-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1089-+	bool start(IOService *provider) APPLE_KEXT_OVERRIDE;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1090-+	void addClient(IOMobileFramebufferUserClient *client);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1091-+	void removeClient(IOMobileFramebufferUserClient *client);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1092-+	void swap(const uint8_t *rec);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1093-+};
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1094-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1095-+OSDefineMetaClassAndStructors(AppleCLCD, IOMobileFramebuffer);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1096-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1097-+class IOMobileFramebufferUserClient : public IOUserClient {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1098-+	OSDeclareDefaultStructors(IOMobileFramebufferUserClient);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1099-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1100-+public:
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1101-+	AppleCLCD          *fFB;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1102-+	task_t              fTask;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1103-+	mach_port_t         fPort;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1104-+	io_user_reference_t fFunc[SWEET_FB_NOTIFY_TYPES];
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1105-+	io_user_reference_t fRefcon[SWEET_FB_NOTIFY_TYPES];
+--
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1107-+	bool initWithTask(task_t owningTask, void *securityID, UInt32 type) APPLE_KEXT_OVERRIDE;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1108-+	bool start(IOService *provider) APPLE_KEXT_OVERRIDE;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1109-+	IOReturn clientClose(void) APPLE_KEXT_OVERRIDE;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1110-+	IOReturn registerNotificationPort(mach_port_t port, UInt32 type,
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1111-+	    io_user_reference_t refCon) APPLE_KEXT_OVERRIDE;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1112-+	IOReturn externalMethod(uint32_t selector, IOExternalMethodArguments *args,
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1113-+	    IOExternalMethodDispatch *dispatch, OSObject *target,
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1114-+	    void *reference) APPLE_KEXT_OVERRIDE;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1115-+	void notify(uint32_t type, const uint64_t *values, uint32_t count);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1116-+};
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1117-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1118-+OSDefineMetaClassAndStructors(IOMobileFramebufferUserClient, IOUserClient);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1119-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1120-+bool
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1121-+AppleCLCD::start(IOService *provider)
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1122-+{
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1123-+	PE_Video video;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1124-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1125-+	if (!IOService::start(provider)) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1126-+		return false;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1127-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1128-+	PE_current_console(&video);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1129-+	fPhys = video.v_baseAddr;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1130-+	fWidth = (uint32_t)video.v_width;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1131-+	fHeight = (uint32_t)video.v_height;
+xnu/patches/0046-sweet-iosurface-iomfb.patch:1132:+	fRowBytes = (uint32_t)video.v_rowBytes;
+xnu/patches/0046-sweet-iosurface-iomfb.patch:1133:+	if (fPhys == 0 || fWidth == 0 || fHeight == 0 || fRowBytes < fWidth * 4) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1134-+		IOLog("SWEET FB: no boot framebuffer\n");
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1135-+		return false;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1136-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1137-+	fLock = IOLockAlloc();
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1138-+	fClients = OSArray::withCapacity(4);
+xnu/patches/0046-sweet-iosurface-iomfb.patch:1139:+	fSurface = sweet_surface_create_physical(fPhys, fWidth, fHeight, fRowBytes, SWEET_FB_FORMAT_BGRA);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1140-+	fPixels = fSurface != NULL ? fSurface->kernelAddress() : 0;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1141-+	fWorkLoop = IOWorkLoop::workLoop();
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1142-+	if (fLock == NULL || fClients == NULL || fPixels == 0 || fWorkLoop == NULL) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1143-+		IOLog("SWEET FB: setup failed\n");
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1144-+		OSSafeReleaseNULL(fSurface);    /* stays published: also held by the table */
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1145-+		OSSafeReleaseNULL(fWorkLoop);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1146-+		return false;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1147-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1148-+	fVsync = IOTimerEventSource::timerEventSource(this, &AppleCLCD::vsyncFired);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1149-+	if (fVsync == NULL || fWorkLoop->addEventSource(fVsync) != kIOReturnSuccess) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1150-+		IOLog("SWEET FB: no vsync timer\n");
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1151-+		return false;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1152-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1153-+	fVsync->setTimeoutUS(SWEET_FB_VSYNC_US);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1154-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1155-+	setProperty(kIOUserClientClassKey, "IOMobileFramebufferUserClient");
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1156-+	setProperty("external", false);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1157-+	setProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1158-+	registerService();
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1159-+	IOLog("SWEET FB: AppleCLCD %ux%u stride %u at 0x%llx, default surface %u\n",
+xnu/patches/0046-sweet-iosurface-iomfb.patch:1160:+	    fWidth, fHeight, fRowBytes, fPhys, fSurface->id);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1161-+	return true;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1162-+}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1163-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1164-+void
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1165-+AppleCLCD::vsyncFired(OSObject *owner, IOTimerEventSource *sender)
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1166-+{
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1167-+	AppleCLCD *fb = (AppleCLCD *)owner;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1168-+	uint64_t now = mach_absolute_time();
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1169-+	uint64_t count = ++fb->fVsyncCount;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1170-+	uint64_t values[6] = {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1171-+		(uint32_t)count, (uint32_t)(count >> 32),
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1172-+		(uint32_t)now, (uint32_t)(now >> 32),
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1173-+		0, 0,
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1174-+	};
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1175-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1176-+	IOLockLock(fb->fLock);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1177-+	for (unsigned int i = 0; i < fb->fClients->getCount(); i++) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1178-+		IOMobileFramebufferUserClient *client =
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1179-+		    (IOMobileFramebufferUserClient *)fb->fClients->getObject(i);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1180-+		client->notify(SWEET_FB_NOTIFY_VSYNC, values, 6);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1181-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1182-+	IOLockUnlock(fb->fLock);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1183-+	sender->setTimeoutUS(SWEET_FB_VSYNC_US);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1184-+}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1185-+
+--
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1261-+			sx = sy = 0;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1262-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1263-+		if (dx < 0 || dy < 0) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1264-+			dx = dy = 0;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1265-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1266-+		if (w > (int32_t)s->width - sx) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1267-+			w = (int32_t)s->width - sx;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1268-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1269-+		if (h > (int32_t)s->height - sy) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1270-+			h = (int32_t)s->height - sy;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1271-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1272-+		if (w > (int32_t)fWidth - dx) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1273-+			w = (int32_t)fWidth - dx;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1274-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1275-+		if (h > (int32_t)fHeight - dy) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1276-+			h = (int32_t)fHeight - dy;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1277-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1278-+		uint64_t last = (uint64_t)s->offset + (uint64_t)(sy + h - 1) * s->bytesPerRow +
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1279-+		    (uint64_t)(sx + w) * 4;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1280-+		if (w <= 0 || h <= 0 || s->elementWidth != 1 || s->elementHeight != 1 ||
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1281-+		    s->memory == NULL || last > s->memory->getLength()) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1282-+			src = 0;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1283-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1284-+		if (src != 0 && bpe == 4) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1285-+			for (int32_t y = 0; y < h; y++) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch:1286:+				memcpy((void *)(fPixels + (uint64_t)(dy + y) * fRowBytes + (uint64_t)dx * 4),
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1287-+				    (const void *)(src + s->offset + (uint64_t)(sy + y) * s->bytesPerRow + (uint64_t)sx * 4),
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1288-+				    (size_t)w * 4);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1289-+			}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1290-+		}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1291-+		s->release();
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1292-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1293-+}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1294-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1295-+bool
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1296-+IOMobileFramebufferUserClient::initWithTask(task_t owningTask, void *securityID, UInt32 type)
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1297-+{
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1298-+	if (!IOUserClient::initWithTask(owningTask, securityID, type)) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1299-+		return false;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1300-+	}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1301-+	fTask = owningTask;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1302-+	return true;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1303-+}
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1304-+
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1305-+bool
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1306-+IOMobileFramebufferUserClient::start(IOService *provider)
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1307-+{
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1308-+	fFB = OSDynamicCast(AppleCLCD, provider);
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1309-+	if (fFB == NULL || !IOUserClient::start(provider)) {
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1310-+		return false;
+xnu/patches/0046-sweet-iosurface-iomfb.patch-1311-+	}
+--
+xnu/patches/0061-sweet-iphone-x-display-size.patch-1---- a/iokit/Kernel/arm/SweetFramebuffer.cpp
+xnu/patches/0061-sweet-iphone-x-display-size.patch-2-+++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
+xnu/patches/0061-sweet-iphone-x-display-size.patch-3-@@ -61,7 +61,17 @@
+xnu/patches/0061-sweet-iphone-x-display-size.patch-4- #define SWEET_FB_NOTIFY_TYPES           8
+xnu/patches/0061-sweet-iphone-x-display-size.patch-5- #define SWEET_FB_NOTIFY_VSYNC           5
+xnu/patches/0061-sweet-iphone-x-display-size.patch-6- #define SWEET_FB_VSYNC_US               16667
+xnu/patches/0061-sweet-iphone-x-display-size.patch-7--#define SWEET_FB_DOT_PITCH              395     /* ppi, 6.67" 1080x2400 */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-8-+#define SWEET_FB_DOT_PITCH              458     /* ppi, as the iPhone X panel */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-9-+/*
+xnu/patches/0061-sweet-iphone-x-display-size.patch-10-+ * The iOS userland only has status bar / layout data for real iPhone
+xnu/patches/0061-sweet-iphone-x-display-size.patch-11-+ * screens (UIKit: "No status bar visual provider for screen", the red
+xnu/patches/0061-sweet-iphone-x-display-size.patch-12-+ * rdar://45025538 bar for 360x800 points). The display is therefore
+xnu/patches/0061-sweet-iphone-x-display-size.patch-13-+ * presented as the iPhone X panel, 1125x2436 (375x812 points @3x), and the
+xnu/patches/0061-sweet-iphone-x-display-size.patch-14-+ * centered 1080x2400 part of it is shown on the 1080x2400 panel.
+xnu/patches/0061-sweet-iphone-x-display-size.patch-15-+ * Boot-arg sweetfb_native=1 presents the real panel size instead.
+xnu/patches/0061-sweet-iphone-x-display-size.patch-16-+ */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-17-+#define SWEET_FB_LOGICAL_W              1125
+xnu/patches/0061-sweet-iphone-x-display-size.patch-18-+#define SWEET_FB_LOGICAL_H              2436
+xnu/patches/0061-sweet-iphone-x-display-size.patch-19- #define SWEET_FB_FORMAT_BGRA            0x42475241
+xnu/patches/0061-sweet-iphone-x-display-size.patch-20- 
+xnu/patches/0061-sweet-iphone-x-display-size.patch-21- class IOMobileFramebuffer : public IOService {
+xnu/patches/0061-sweet-iphone-x-display-size.patch-22-@@ -84,6 +94,8 @@
+xnu/patches/0061-sweet-iphone-x-display-size.patch-23- public:
+xnu/patches/0061-sweet-iphone-x-display-size.patch-24- 	uint64_t      fPhys;
+xnu/patches/0061-sweet-iphone-x-display-size.patch:25: 	uint32_t      fWidth, fHeight, fRowBytes;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-26-+	uint32_t      fLogicalW, fLogicalH;     /* size reported to userland */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-27-+	int32_t       fOffX, fOffY;             /* logical origin of the panel */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-28- 	uintptr_t     fPixels;          /* kernel mapping of the panel memory */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-29- 	IOMemoryMap  *fMap;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-30- 	SweetSurface *fSurface;         /* the panel memory as an IOSurface */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-31-@@ -144,6 +156,16 @@
+xnu/patches/0061-sweet-iphone-x-display-size.patch-32- 		IOLog("SWEET FB: no boot framebuffer\n");
+xnu/patches/0061-sweet-iphone-x-display-size.patch-33- 		return false;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-34- 	}
+xnu/patches/0061-sweet-iphone-x-display-size.patch-35-+	int native = 0;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-36-+	PE_parse_boot_argn("sweetfb_native", &native, sizeof(native));
+xnu/patches/0061-sweet-iphone-x-display-size.patch-37-+	fLogicalW = fWidth;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-38-+	fLogicalH = fHeight;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-39-+	if (!native && fWidth <= SWEET_FB_LOGICAL_W && fHeight <= SWEET_FB_LOGICAL_H) {
+xnu/patches/0061-sweet-iphone-x-display-size.patch-40-+		fLogicalW = SWEET_FB_LOGICAL_W;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-41-+		fLogicalH = SWEET_FB_LOGICAL_H;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-42-+	}
+xnu/patches/0061-sweet-iphone-x-display-size.patch-43-+	fOffX = (int32_t)(fLogicalW - fWidth) / 2;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-44-+	fOffY = (int32_t)(fLogicalH - fHeight) / 2;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-45- 	fLock = IOLockAlloc();
+xnu/patches/0061-sweet-iphone-x-display-size.patch-46- 	fClients = OSArray::withCapacity(4);
+xnu/patches/0061-sweet-iphone-x-display-size.patch:47: 	fSurface = sweet_surface_create_physical(fPhys, fWidth, fHeight, fRowBytes, SWEET_FB_FORMAT_BGRA);
+xnu/patches/0061-sweet-iphone-x-display-size.patch-48-@@ -169,8 +191,8 @@
+xnu/patches/0061-sweet-iphone-x-display-size.patch-49- 	setProperty("external", false);
+xnu/patches/0061-sweet-iphone-x-display-size.patch-50- 	setProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);
+xnu/patches/0061-sweet-iphone-x-display-size.patch-51- 	registerService();
+xnu/patches/0061-sweet-iphone-x-display-size.patch-52--	IOLog("SWEET FB: AppleCLCD %ux%u stride %u at 0x%llx, default surface %u\n",
+xnu/patches/0061-sweet-iphone-x-display-size.patch:53:-	    fWidth, fHeight, fRowBytes, fPhys, fSurface->id);
+xnu/patches/0061-sweet-iphone-x-display-size.patch-54-+	IOLog("SWEET FB: AppleCLCD %ux%u stride %u at 0x%llx, default surface %u, presented as %ux%u\n",
+xnu/patches/0061-sweet-iphone-x-display-size.patch:55:+	    fWidth, fHeight, fRowBytes, fPhys, fSurface->id, fLogicalW, fLogicalH);
+xnu/patches/0061-sweet-iphone-x-display-size.patch-56- 	return true;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-57- }
+xnu/patches/0061-sweet-iphone-x-display-size.patch-58- 
+xnu/patches/0061-sweet-iphone-x-display-size.patch-59-@@ -309,6 +331,19 @@
+xnu/patches/0061-sweet-iphone-x-display-size.patch-60- 		if (dx < 0 || dy < 0) {
+xnu/patches/0061-sweet-iphone-x-display-size.patch-61- 			dx = dy = 0;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-62- 		}
+xnu/patches/0061-sweet-iphone-x-display-size.patch-63-+		/* Logical (presented) display coordinates -> panel coordinates. */
+xnu/patches/0061-sweet-iphone-x-display-size.patch-64-+		dx -= fOffX;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-65-+		dy -= fOffY;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-66-+		if (dx < 0) {
+xnu/patches/0061-sweet-iphone-x-display-size.patch-67-+			sx -= dx;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-68-+			w += dx;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-69-+			dx = 0;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-70-+		}
+xnu/patches/0061-sweet-iphone-x-display-size.patch-71-+		if (dy < 0) {
+xnu/patches/0061-sweet-iphone-x-display-size.patch-72-+			sy -= dy;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-73-+			h += dy;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-74-+			dy = 0;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-75-+		}
+xnu/patches/0061-sweet-iphone-x-display-size.patch-76- 		if (w > (int32_t)s->width - sx) {
+xnu/patches/0061-sweet-iphone-x-display-size.patch-77- 			w = (int32_t)s->width - sx;
+xnu/patches/0061-sweet-iphone-x-display-size.patch-78- 		}
+xnu/patches/0061-sweet-iphone-x-display-size.patch-79-@@ -444,8 +479,8 @@
+xnu/patches/0061-sweet-iphone-x-display-size.patch-80- 		outCount = 1;
+--
+xnu/patches/0079-sweet-display-power.patch-22- 	kSweetFBIsMainDisplay           = 18,
+xnu/patches/0079-sweet-display-power.patch-23- 	kSweetFBGetDotPitch             = 28,
+xnu/patches/0079-sweet-display-power.patch-24- 	kSweetFBNotifications           = 72,
+xnu/patches/0079-sweet-display-power.patch-25-@@ -108,6 +114,8 @@
+xnu/patches/0079-sweet-display-power.patch-26- 	uint8_t       fPending[SWEET_FB_SWAP_REC_SIZE];     /* latest swap, not yet shown */
+xnu/patches/0079-sweet-display-power.patch-27- 	bool          fDirty;
+xnu/patches/0079-sweet-display-power.patch-28- 	uint32_t      fFlushTicks;    /* vsync ticks between panel copies */
+xnu/patches/0079-sweet-display-power.patch-29-+	bool          fPowerOff;      /* RequestPowerChange(0) */
+xnu/patches/0079-sweet-display-power.patch-30-+	uint32_t      fFadeStep;      /* fade-out steps done while off */
+xnu/patches/0079-sweet-display-power.patch-31- 
+xnu/patches/0079-sweet-display-power.patch-32- 	bool start(IOService *provider) APPLE_KEXT_OVERRIDE;
+xnu/patches/0079-sweet-display-power.patch-33- 	void addClient(IOMobileFramebufferUserClient *client);
+xnu/patches/0079-sweet-display-power.patch-34-@@ -216,6 +224,24 @@
+xnu/patches/0079-sweet-display-power.patch-35- 		    (IOMobileFramebufferUserClient *)fb->fClients->getObject(i);
+xnu/patches/0079-sweet-display-power.patch-36- 		client->notify(SWEET_FB_NOTIFY_VSYNC, values, 6);
+xnu/patches/0079-sweet-display-power.patch-37- 	}
+xnu/patches/0079-sweet-display-power.patch-38-+	if (fb->fPowerOff) {
+xnu/patches/0079-sweet-display-power.patch-39-+		/* Fade out: halve every channel each vsync, then black, then idle. */
+xnu/patches/0079-sweet-display-power.patch-40-+		uint32_t step = fb->fFadeStep;
+xnu/patches/0079-sweet-display-power.patch-41-+		if (step <= 6) {
+xnu/patches/0079-sweet-display-power.patch-42-+			fb->fFadeStep = step + 1;
+xnu/patches/0079-sweet-display-power.patch-43-+		}
+xnu/patches/0079-sweet-display-power.patch-44-+		IOLockUnlock(fb->fLock);
+xnu/patches/0079-sweet-display-power.patch-45-+		if (step <= 6) {
+xnu/patches/0079-sweet-display-power.patch-46-+			for (uint32_t y = 0; y < fb->fHeight; y++) {
+xnu/patches/0079-sweet-display-power.patch:47:+				volatile uint32_t *row = (volatile uint32_t *)(fb->fPixels + (uint64_t)y * fb->fRowBytes);
+xnu/patches/0079-sweet-display-power.patch-48-+				for (uint32_t x = 0; x < fb->fWidth; x++) {
+xnu/patches/0079-sweet-display-power.patch-49-+					row[x] = step < 6 ? (row[x] >> 1) & 0x7f7f7f7f : 0;
+xnu/patches/0079-sweet-display-power.patch-50-+				}
+xnu/patches/0079-sweet-display-power.patch-51-+			}
+xnu/patches/0079-sweet-display-power.patch-52-+		}
+xnu/patches/0079-sweet-display-power.patch-53-+		sender->setTimeoutUS(SWEET_FB_VSYNC_US);
+xnu/patches/0079-sweet-display-power.patch-54-+		return;
+xnu/patches/0079-sweet-display-power.patch-55-+	}
+xnu/patches/0079-sweet-display-power.patch-56- 	bool flush = fb->fDirty && (count % fb->fFlushTicks) == 0;
+xnu/patches/0079-sweet-display-power.patch-57- 	uint8_t *rec = NULL;
+xnu/patches/0079-sweet-display-power.patch-58- 	if (flush) {
+xnu/patches/0079-sweet-display-power.patch-59-@@ -506,6 +532,19 @@
+xnu/patches/0079-sweet-display-power.patch-60- 			    args->scalarInput[0] ? "on" : "off");
+xnu/patches/0079-sweet-display-power.patch-61- 		}
+xnu/patches/0079-sweet-display-power.patch-62- 		break;
+xnu/patches/0079-sweet-display-power.patch-63-+	case kSweetFBRequestPowerChange:
+xnu/patches/0079-sweet-display-power.patch-64-+		if (args->scalarInputCount >= 1) {
+xnu/patches/0079-sweet-display-power.patch-65-+			bool off = args->scalarInput[0] == 0;
+xnu/patches/0079-sweet-display-power.patch-66-+			IOLockLock(fFB->fLock);
+xnu/patches/0079-sweet-display-power.patch-67-+			if (off != fFB->fPowerOff) {
+xnu/patches/0079-sweet-display-power.patch-68-+				fFB->fPowerOff = off;
+xnu/patches/0079-sweet-display-power.patch-69-+				fFB->fFadeStep = 0;
+xnu/patches/0079-sweet-display-power.patch-70-+				fFB->fDirty = true;     /* on: redraw the latest frame */
+xnu/patches/0079-sweet-display-power.patch-71-+			}
+xnu/patches/0079-sweet-display-power.patch-72-+			IOLockUnlock(fFB->fLock);
+--
+xnu/patches/0096-topaz-smooth-fade.patch-15- 
+xnu/patches/0096-topaz-smooth-fade.patch-16- #define SWEET_FB_SWAP_REC_SIZE          0x46c
+xnu/patches/0096-topaz-smooth-fade.patch-17- #define SWEET_FB_LAYERS                 4
+xnu/patches/0096-topaz-smooth-fade.patch-18-+#define SWEET_FB_FADE_STEPS             30      /* ~0.5 s at 60 Hz */
+xnu/patches/0096-topaz-smooth-fade.patch-19- #define SWEET_FB_NOTIFY_TYPES           8
+xnu/patches/0096-topaz-smooth-fade.patch-20- #define SWEET_FB_NOTIFY_VSYNC           5
+xnu/patches/0096-topaz-smooth-fade.patch-21- #define SWEET_FB_VSYNC_US               16667
+xnu/patches/0096-topaz-smooth-fade.patch-22-@@ -126,6 +127,13 @@ public:
+xnu/patches/0096-topaz-smooth-fade.patch-23- 	uint32_t      fFlushTicks;    /* vsync ticks between panel copies */
+xnu/patches/0096-topaz-smooth-fade.patch-24- 	bool          fPowerOff;      /* RequestPowerChange(0) */
+xnu/patches/0096-topaz-smooth-fade.patch-25- 	uint32_t      fFadeStep;      /* fade-out steps done while off */
+xnu/patches/0096-topaz-smooth-fade.patch-26-+	/* topaz fade: cached copy of the last frame and a contiguous output frame */
+xnu/patches/0096-topaz-smooth-fade.patch-27-+	IOBufferMemoryDescriptor *fFadeOrig, *fFadeOut;
+xnu/patches/0096-topaz-smooth-fade.patch-28-+	uint64_t      fFadeOutPhys;
+xnu/patches/0096-topaz-smooth-fade.patch-29-+	const uint8_t *fLastVA;       /* last directly scanned frame (panel window) */
+xnu/patches/0096-topaz-smooth-fade.patch-30-+	uint32_t      fLastStride;
+xnu/patches/0096-topaz-smooth-fade.patch-31-+	SweetSurface *fLastSurf;      /* keeps fLastVA alive */
+xnu/patches/0096-topaz-smooth-fade.patch-32-+	void          fadeStep(const uint8_t *src, uint32_t srcStride, uint32_t step);
+xnu/patches/0096-topaz-smooth-fade.patch-33- 
+xnu/patches/0096-topaz-smooth-fade.patch-34- 	bool start(IOService *provider) APPLE_KEXT_OVERRIDE;
+xnu/patches/0096-topaz-smooth-fade.patch-35- 	void addClient(IOMobileFramebufferUserClient *client);
+xnu/patches/0096-topaz-smooth-fade.patch-36-@@ -212,6 +220,16 @@ AppleCLCD::start(IOService *provider)
+xnu/patches/0096-topaz-smooth-fade.patch-37- 		IOLog("SWEET FB: MDP VIG0 src %#x stride %u (boot), direct scanout ready\n",
+xnu/patches/0096-topaz-smooth-fade.patch-38- 		    fBootSrc, fBootStride);
+xnu/patches/0096-topaz-smooth-fade.patch-39- 		sweet_scanout_set_geometry(fWidth, fHeight, fLogicalW, fLogicalH);
+xnu/patches/0096-topaz-smooth-fade.patch:40:+		vm_size_t fsz = (vm_size_t)fRowBytes * fHeight;
+xnu/patches/0096-topaz-smooth-fade.patch-41-+		fFadeOrig = IOBufferMemoryDescriptor::inTaskWithOptions(kernel_task, kIODirectionInOut, fsz, page_size);
+xnu/patches/0096-topaz-smooth-fade.patch-42-+		fFadeOut = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0096-topaz-smooth-fade.patch-43-+		    kIODirectionInOut | kIOMemoryPhysicallyContiguous, fsz, 0x00000000fffff000ull);
+xnu/patches/0096-topaz-smooth-fade.patch-44-+		if (fFadeOrig == NULL || fFadeOut == NULL) {
+xnu/patches/0096-topaz-smooth-fade.patch-45-+			OSSafeReleaseNULL(fFadeOrig);
+xnu/patches/0096-topaz-smooth-fade.patch-46-+			OSSafeReleaseNULL(fFadeOut);
+xnu/patches/0096-topaz-smooth-fade.patch-47-+		} else {
+xnu/patches/0096-topaz-smooth-fade.patch-48-+			fFadeOutPhys = fFadeOut->getPhysicalSegment(0, NULL, kIOMemoryMapperNone);
+xnu/patches/0096-topaz-smooth-fade.patch-49-+		}
+xnu/patches/0096-topaz-smooth-fade.patch-50- 	}
+xnu/patches/0096-topaz-smooth-fade.patch-51- 	uint32_t hz = 10;
+xnu/patches/0096-topaz-smooth-fade.patch-52- 	PE_parse_boot_argn("sweetfb_hz", &hz, sizeof(hz));
+xnu/patches/0096-topaz-smooth-fade.patch-53-@@ -246,6 +264,24 @@ AppleCLCD::vsyncFired(OSObject *owner, IOTimerEventSource *sender)
+xnu/patches/0096-topaz-smooth-fade.patch-54- 		client->notify(SWEET_FB_NOTIFY_VSYNC, values, 6);
+xnu/patches/0096-topaz-smooth-fade.patch-55- 	}
+xnu/patches/0096-topaz-smooth-fade.patch-56- 	if (fb->fPowerOff) {
+xnu/patches/0096-topaz-smooth-fade.patch-57-+		/*
+xnu/patches/0096-topaz-smooth-fade.patch-58-+		 * topaz: fade in cached memory and flip whole frames to the MDP.
+xnu/patches/0096-topaz-smooth-fade.patch-59-+		 * Fading the uncached boot framebuffer in place crawled down the panel.
+xnu/patches/0096-topaz-smooth-fade.patch-60-+		 */
+xnu/patches/0096-topaz-smooth-fade.patch-61-+		if (fb->fFadeOut != NULL) {
+xnu/patches/0096-topaz-smooth-fade.patch-62-+			uint32_t step = fb->fFadeStep;
+xnu/patches/0096-topaz-smooth-fade.patch-63-+			if (step <= SWEET_FB_FADE_STEPS) {
+xnu/patches/0096-topaz-smooth-fade.patch-64-+				fb->fFadeStep = step + 1;
+xnu/patches/0096-topaz-smooth-fade.patch-65-+			}
+xnu/patches/0096-topaz-smooth-fade.patch-66-+			const uint8_t *src = fb->fLastVA ? fb->fLastVA : (const uint8_t *)fb->fPixels;
+xnu/patches/0096-topaz-smooth-fade.patch:67:+			uint32_t srcStride = fb->fLastVA ? fb->fLastStride : fb->fRowBytes;
+xnu/patches/0096-topaz-smooth-fade.patch-68-+			IOLockUnlock(fb->fLock);
+xnu/patches/0096-topaz-smooth-fade.patch-69-+			if (step <= SWEET_FB_FADE_STEPS) {
+xnu/patches/0096-topaz-smooth-fade.patch-70-+				fb->fadeStep(src, srcStride, step);
+xnu/patches/0096-topaz-smooth-fade.patch-71-+			}
+xnu/patches/0096-topaz-smooth-fade.patch-72-+			sender->setTimeoutUS(SWEET_FB_VSYNC_US);
+xnu/patches/0096-topaz-smooth-fade.patch-73-+			return;
+xnu/patches/0096-topaz-smooth-fade.patch-74-+		}
+xnu/patches/0096-topaz-smooth-fade.patch-75- 		if (fb->fVig0 != NULL && fb->fScanPhys != fb->fBootSrc) {
+xnu/patches/0096-topaz-smooth-fade.patch-76- 			fb->scanFrom(fb->fBootSrc, fb->fBootStride);
+xnu/patches/0096-topaz-smooth-fade.patch-77- 		}
+xnu/patches/0096-topaz-smooth-fade.patch-78-@@ -344,6 +380,33 @@ AppleCLCD::scanFrom(uint64_t pa, uint32_t stride)
+xnu/patches/0096-topaz-smooth-fade.patch-79- 	fScanStride = stride;
+xnu/patches/0096-topaz-smooth-fade.patch-80- }
+xnu/patches/0096-topaz-smooth-fade.patch-81- 
+xnu/patches/0096-topaz-smooth-fade.patch-82-+void
+xnu/patches/0096-topaz-smooth-fade.patch-83-+AppleCLCD::fadeStep(const uint8_t *src, uint32_t srcStride, uint32_t step)
+xnu/patches/0096-topaz-smooth-fade.patch-84-+{
+xnu/patches/0096-topaz-smooth-fade.patch-85-+	uint8_t *orig = (uint8_t *)fFadeOrig->getBytesNoCopy();
+xnu/patches/0096-topaz-smooth-fade.patch-86-+	uint8_t *out = (uint8_t *)fFadeOut->getBytesNoCopy();
+xnu/patches/0096-topaz-smooth-fade.patch-87-+	if (step == 0) {
+xnu/patches/0096-topaz-smooth-fade.patch-88-+		/* snapshot what is on screen (one slow read of the frame) */
+xnu/patches/0096-topaz-smooth-fade.patch-89-+		for (uint32_t y = 0; y < fHeight; y++) {
+xnu/patches/0096-topaz-smooth-fade.patch:90:+			memcpy(orig + (uint64_t)y * fRowBytes, src + (uint64_t)y * srcStride, (size_t)fWidth * 4);
+xnu/patches/0096-topaz-smooth-fade.patch-91-+		}
+xnu/patches/0096-topaz-smooth-fade.patch-92-+	}
+xnu/patches/0096-topaz-smooth-fade.patch-93-+	/* linear fade: each channel * m / 32, m from 32 down to 0 */
+xnu/patches/0096-topaz-smooth-fade.patch-94-+	uint32_t m = 32 - (step * 32 + SWEET_FB_FADE_STEPS / 2) / SWEET_FB_FADE_STEPS;
+xnu/patches/0096-topaz-smooth-fade.patch-95-+	for (uint32_t y = 0; y < fHeight; y++) {
+xnu/patches/0096-topaz-smooth-fade.patch:96:+		const uint32_t *in = (const uint32_t *)(orig + (uint64_t)y * fRowBytes);
+xnu/patches/0096-topaz-smooth-fade.patch:97:+		uint32_t *o = (uint32_t *)(out + (uint64_t)y * fRowBytes);
+xnu/patches/0096-topaz-smooth-fade.patch-98-+		for (uint32_t x = 0; x < fWidth; x++) {
+xnu/patches/0096-topaz-smooth-fade.patch-99-+			uint32_t p = in[x];
+xnu/patches/0096-topaz-smooth-fade.patch-100-+			uint32_t lo = (((p & 0x00ff00ffu) * m) >> 5) & 0x00ff00ffu;
+xnu/patches/0096-topaz-smooth-fade.patch-101-+			uint32_t hi = ((((p >> 8) & 0x00ff00ffu) * m) >> 5) & 0x00ff00ffu;
+xnu/patches/0096-topaz-smooth-fade.patch-102-+			o[x] = lo | (hi << 8);
+xnu/patches/0096-topaz-smooth-fade.patch-103-+		}
+xnu/patches/0096-topaz-smooth-fade.patch-104-+	}
+xnu/patches/0096-topaz-smooth-fade.patch-105-+	flush_dcache64((addr64_t)(uintptr_t)out, (unsigned)fFadeOut->getLength(), FALSE);
+xnu/patches/0096-topaz-smooth-fade.patch:106:+	scanFrom(fFadeOutPhys, fRowBytes);
+xnu/patches/0096-topaz-smooth-fade.patch-107-+}
+xnu/patches/0096-topaz-smooth-fade.patch-108-+
+xnu/patches/0096-topaz-smooth-fade.patch-109- /*
+xnu/patches/0096-topaz-smooth-fade.patch-110-  * topaz: a swap that shows one full-screen surface from the scanout pool is
+xnu/patches/0096-topaz-smooth-fade.patch-111-  * presented by pointing the MDP at it (no 10 MB CPU copy). Returns false to
+xnu/patches/0096-topaz-smooth-fade.patch-112-@@ -383,6 +446,17 @@ AppleCLCD::directPresent(const uint8_t *rec)
+xnu/patches/0096-topaz-smooth-fade.patch-113- 				    (unsigned)((uint64_t)fHeight * s->bytesPerRow), FALSE);
+xnu/patches/0096-topaz-smooth-fade.patch-114- 				scanFrom(pa, s->bytesPerRow);
+xnu/patches/0096-topaz-smooth-fade.patch-115- 				ok = true;
+xnu/patches/0096-topaz-smooth-fade.patch-116-+				IOLockLock(fLock);
+xnu/patches/0096-topaz-smooth-fade.patch-117-+				if (fLastSurf != s) {
+xnu/patches/0096-topaz-smooth-fade.patch-118-+					s->retain();
+xnu/patches/0096-topaz-smooth-fade.patch-119-+					if (fLastSurf != NULL) {
+xnu/patches/0096-topaz-smooth-fade.patch-120-+						fLastSurf->release();
+xnu/patches/0096-topaz-smooth-fade.patch-121-+					}
+xnu/patches/0096-topaz-smooth-fade.patch-122-+					fLastSurf = s;
+xnu/patches/0096-topaz-smooth-fade.patch-123-+				}
+xnu/patches/0096-topaz-smooth-fade.patch-124-+				fLastVA = (const uint8_t *)(va + s->offset + (uint64_t)oy * s->bytesPerRow + (uint64_t)ox * 4);
+xnu/patches/0096-topaz-smooth-fade.patch-125-+				fLastStride = s->bytesPerRow;
+xnu/patches/0096-topaz-smooth-fade.patch-126-+				IOLockUnlock(fLock);
+xnu/patches/0096-topaz-smooth-fade.patch-127- 			}
+xnu/patches/0096-topaz-smooth-fade.patch-128- 		}
+xnu/patches/0096-topaz-smooth-fade.patch-129- 	}
+xnu/patches/0096-topaz-smooth-fade.patch-130-@@ -405,6 +479,9 @@ AppleCLCD::present(const uint8_t *rec)
+xnu/patches/0096-topaz-smooth-fade.patch-131- 		}
+--
+xnu/patches/0097-topaz-unified-console-scanout.patch-15-+++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
+xnu/patches/0097-topaz-unified-console-scanout.patch-16-@@ -37,6 +37,11 @@
+xnu/patches/0097-topaz-unified-console-scanout.patch-17- #include "SweetSurface.h"
+xnu/patches/0097-topaz-unified-console-scanout.patch-18- 
+xnu/patches/0097-topaz-unified-console-scanout.patch-19- extern "C" int sweet_console_muted;     /* osfmk/console/serial_console.c */
+xnu/patches/0097-topaz-unified-console-scanout.patch-20-+extern "C" void sweet_console_retarget(vm_offset_t va);   /* osfmk/console/video_console.c */
+xnu/patches/0097-topaz-unified-console-scanout.patch-21-+extern "C" void (*sweet_console_show_hook)(void);
+xnu/patches/0097-topaz-unified-console-scanout.patch-22-+class AppleCLCD;
+xnu/patches/0097-topaz-unified-console-scanout.patch-23-+static AppleCLCD *sweet_cons_fb;
+xnu/patches/0097-topaz-unified-console-scanout.patch-24-+static void sweet_cons_show(void);
+xnu/patches/0097-topaz-unified-console-scanout.patch-25- extern "C" void flush_dcache64(addr64_t addr, unsigned count, int phys);  /* osfmk/arm/caches.c */
+xnu/patches/0097-topaz-unified-console-scanout.patch-26- extern "C" vm_offset_t ml_io_map(vm_offset_t phys_addr, vm_size_t size);
+xnu/patches/0097-topaz-unified-console-scanout.patch-27- 
+xnu/patches/0097-topaz-unified-console-scanout.patch-28-@@ -130,6 +135,8 @@ public:
+xnu/patches/0097-topaz-unified-console-scanout.patch-29- 	/* topaz fade: cached copy of the last frame and a contiguous output frame */
+xnu/patches/0097-topaz-unified-console-scanout.patch-30- 	IOBufferMemoryDescriptor *fFadeOrig, *fFadeOut;
+xnu/patches/0097-topaz-unified-console-scanout.patch-31- 	uint64_t      fFadeOutPhys;
+xnu/patches/0097-topaz-unified-console-scanout.patch-32-+	IOBufferMemoryDescriptor *fCons;    /* console shadow frame (cached, contiguous) */
+xnu/patches/0097-topaz-unified-console-scanout.patch-33-+	uint64_t      fConsPhys;
+xnu/patches/0097-topaz-unified-console-scanout.patch-34- 	const uint8_t *fLastVA;       /* last directly scanned frame (panel window) */
+xnu/patches/0097-topaz-unified-console-scanout.patch-35- 	uint32_t      fLastStride;
+xnu/patches/0097-topaz-unified-console-scanout.patch-36- 	SweetSurface *fLastSurf;      /* keeps fLastVA alive */
+xnu/patches/0097-topaz-unified-console-scanout.patch-37-@@ -221,6 +228,21 @@ AppleCLCD::start(IOService *provider)
+xnu/patches/0097-topaz-unified-console-scanout.patch-38- 		    fBootSrc, fBootStride);
+xnu/patches/0097-topaz-unified-console-scanout.patch-39- 		sweet_scanout_set_geometry(fWidth, fHeight, fLogicalW, fLogicalH);
+xnu/patches/0097-topaz-unified-console-scanout.patch:40: 		vm_size_t fsz = (vm_size_t)fRowBytes * fHeight;
+xnu/patches/0097-topaz-unified-console-scanout.patch-41-+		fCons = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0097-topaz-unified-console-scanout.patch-42-+		    kIODirectionInOut | kIOMemoryPhysicallyContiguous, fsz, 0x00000000fffff000ull);
+xnu/patches/0097-topaz-unified-console-scanout.patch:43:+		if (fCons != NULL && fBootStride == fRowBytes) {
+xnu/patches/0097-topaz-unified-console-scanout.patch-44-+			uint8_t *c = (uint8_t *)fCons->getBytesNoCopy();
+xnu/patches/0097-topaz-unified-console-scanout.patch-45-+			memcpy(c, (const void *)fPixels, fsz);  /* keep what the console drew */
+xnu/patches/0097-topaz-unified-console-scanout.patch-46-+			flush_dcache64((addr64_t)(uintptr_t)c, (unsigned)fsz, FALSE);
+xnu/patches/0097-topaz-unified-console-scanout.patch-47-+			fConsPhys = fCons->getPhysicalSegment(0, NULL, kIOMemoryMapperNone);
+xnu/patches/0097-topaz-unified-console-scanout.patch-48-+			sweet_cons_fb = this;
+xnu/patches/0097-topaz-unified-console-scanout.patch-49-+			sweet_console_show_hook = sweet_cons_show;
+xnu/patches/0097-topaz-unified-console-scanout.patch:50:+			scanFrom(fConsPhys, fRowBytes);
+xnu/patches/0097-topaz-unified-console-scanout.patch-51-+			sweet_console_retarget((vm_offset_t)c);
+xnu/patches/0097-topaz-unified-console-scanout.patch-52-+			IOLog("SWEET FB: console on shadow frame %#llx\n", fConsPhys);
+xnu/patches/0097-topaz-unified-console-scanout.patch-53-+		} else {
+xnu/patches/0097-topaz-unified-console-scanout.patch-54-+			OSSafeReleaseNULL(fCons);
+xnu/patches/0097-topaz-unified-console-scanout.patch-55-+		}
+xnu/patches/0097-topaz-unified-console-scanout.patch-56- 		fFadeOrig = IOBufferMemoryDescriptor::inTaskWithOptions(kernel_task, kIODirectionInOut, fsz, page_size);
+xnu/patches/0097-topaz-unified-console-scanout.patch-57- 		fFadeOut = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0097-topaz-unified-console-scanout.patch-58- 		    kIODirectionInOut | kIOMemoryPhysicallyContiguous, fsz, 0x00000000fffff000ull);
+xnu/patches/0097-topaz-unified-console-scanout.patch-59-@@ -273,7 +295,9 @@ AppleCLCD::vsyncFired(OSObject *owner, IOTimerEventSource *sender)
+xnu/patches/0097-topaz-unified-console-scanout.patch-60- 			if (step <= SWEET_FB_FADE_STEPS) {
+xnu/patches/0097-topaz-unified-console-scanout.patch-61- 				fb->fFadeStep = step + 1;
+xnu/patches/0097-topaz-unified-console-scanout.patch-62- 			}
+xnu/patches/0097-topaz-unified-console-scanout.patch-63--			const uint8_t *src = fb->fLastVA ? fb->fLastVA : (const uint8_t *)fb->fPixels;
+xnu/patches/0097-topaz-unified-console-scanout.patch-64-+			const uint8_t *src = fb->fLastVA ? fb->fLastVA :
+xnu/patches/0097-topaz-unified-console-scanout.patch-65-+			    (fb->fConsPhys != 0 && fb->fScanPhys == fb->fConsPhys) ?
+xnu/patches/0097-topaz-unified-console-scanout.patch-66-+			    (const uint8_t *)fb->fCons->getBytesNoCopy() : (const uint8_t *)fb->fPixels;
+xnu/patches/0097-topaz-unified-console-scanout.patch:67: 			uint32_t srcStride = fb->fLastVA ? fb->fLastStride : fb->fRowBytes;
+xnu/patches/0097-topaz-unified-console-scanout.patch-68- 			IOLockUnlock(fb->fLock);
+xnu/patches/0097-topaz-unified-console-scanout.patch-69- 			if (step <= SWEET_FB_FADE_STEPS) {
+xnu/patches/0097-topaz-unified-console-scanout.patch-70-@@ -380,6 +404,16 @@ AppleCLCD::scanFrom(uint64_t pa, uint32_t stride)
+xnu/patches/0097-topaz-unified-console-scanout.patch-71- 	fScanStride = stride;
+xnu/patches/0097-topaz-unified-console-scanout.patch-72- }
+xnu/patches/0097-topaz-unified-console-scanout.patch-73- 
+xnu/patches/0097-topaz-unified-console-scanout.patch-74-+/* panic: show the console frame (MMIO only, no locks) */
+xnu/patches/0097-topaz-unified-console-scanout.patch-75-+static void
+xnu/patches/0097-topaz-unified-console-scanout.patch-76-+sweet_cons_show(void)
+xnu/patches/0097-topaz-unified-console-scanout.patch-77-+{
+xnu/patches/0097-topaz-unified-console-scanout.patch-78-+	AppleCLCD *fb = sweet_cons_fb;
+xnu/patches/0097-topaz-unified-console-scanout.patch-79-+	if (fb != NULL && fb->fVig0 != NULL && fb->fScanPhys != fb->fConsPhys) {
+xnu/patches/0097-topaz-unified-console-scanout.patch:80:+		fb->scanFrom(fb->fConsPhys, fb->fRowBytes);
+xnu/patches/0097-topaz-unified-console-scanout.patch-81-+	}
+xnu/patches/0097-topaz-unified-console-scanout.patch-82-+}
+xnu/patches/0097-topaz-unified-console-scanout.patch-83-+
+xnu/patches/0097-topaz-unified-console-scanout.patch-84- void
+xnu/patches/0097-topaz-unified-console-scanout.patch-85- AppleCLCD::fadeStep(const uint8_t *src, uint32_t srcStride, uint32_t step)
+xnu/patches/0097-topaz-unified-console-scanout.patch-86- {
+xnu/patches/0097-topaz-unified-console-scanout.patch-87-diff --git a/osfmk/console/video_console.c b/osfmk/console/video_console.c
+xnu/patches/0097-topaz-unified-console-scanout.patch-88-index 84092bd..1dc46bf 100644
+xnu/patches/0097-topaz-unified-console-scanout.patch-89---- a/osfmk/console/video_console.c
+xnu/patches/0097-topaz-unified-console-scanout.patch-90-+++ b/osfmk/console/video_console.c
+xnu/patches/0097-topaz-unified-console-scanout.patch-91-@@ -140,6 +140,24 @@ static struct {
+xnu/patches/0097-topaz-unified-console-scanout.patch-92- 	void (*update_color)(int color, boolean_t fore);
+xnu/patches/0097-topaz-unified-console-scanout.patch-93- } gc_ops;
+xnu/patches/0097-topaz-unified-console-scanout.patch-94- 
+xnu/patches/0097-topaz-unified-console-scanout.patch-95-+#if defined(ARM64_BOARD_CONFIG_SWEET)
+xnu/patches/0097-topaz-unified-console-scanout.patch-96-+/*
+xnu/patches/0097-topaz-unified-console-scanout.patch-97-+ * topaz: one display path. Once AppleCLCD is up the console draws into a
+xnu/patches/0097-topaz-unified-console-scanout.patch-98-+ * cached, physically contiguous shadow frame that the MDP scans out, like
+xnu/patches/0097-topaz-unified-console-scanout.patch-99-+ * iOS surfaces; each drawn text row is cleaned to memory right away, so text
+xnu/patches/0097-topaz-unified-console-scanout.patch-100-+ * appears at cache speed and stays visible in a panic.
+xnu/patches/0097-topaz-unified-console-scanout.patch-101-+ */
+xnu/patches/0097-topaz-unified-console-scanout.patch-102-+extern void flush_dcache64(addr64_t addr, unsigned count, int phys);
+xnu/patches/0097-topaz-unified-console-scanout.patch-103-+void sweet_console_retarget(vm_offset_t va);
+xnu/patches/0097-topaz-unified-console-scanout.patch-104-+void (*sweet_console_show_hook)(void);
+xnu/patches/0097-topaz-unified-console-scanout.patch-105-+static vm_offset_t sweet_shadow_va;
+--
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-30-+		/*
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-31-+		 * The GPU writes whole tiles: rows past the surface's height land after its end (2436 is
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-32-+		 * no multiple of a tile). Without room for them the next pool buffer got pixels -- once
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-33-+		 * a command buffer, read back as addresses (SMMU FAR 0x0001ff497b7b11c0: a grey pixel).
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-34-+		 */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-35-+		uint64_t take = s->allocSize + 64ull * s->bytesPerRow;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-36-+		uint64_t pa = topaz_gpu_pool_alloc(take, &va);
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-37- 		IOMemoryDescriptor *md = pa != 0 ? topaz_gpu_pool_md(pa, s->allocSize) : NULL;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-38- 		if (md != NULL) {
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-39--			for (uint64_t i = 0; i < s->allocSize; i += 8) {
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-40-+			s->poolSize = take;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-41-+			for (uint64_t i = 0; i < take; i += 8) {
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-42- 				*(volatile uint64_t *)((uint8_t *)va + i) = 0;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-43- 			}
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-44- 			s->memory = md;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-45-@@ -922,7 +929,7 @@ IOSurfaceRootUserClient::create(IOExternalMethodArguments *args)
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-46- 				ret = kIOReturnNoResources;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-47- 			}
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-48- 		} else if (pa != 0) {
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-49--			topaz_gpu_pool_free(pa, s->allocSize);
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-50-+			topaz_gpu_pool_free(pa, take);
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-51- 		}
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-52- 	}
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-53- 	if (ret == kIOReturnSuccess && s->memory == NULL && sweet_scanout_eligible(s)) {
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-54-diff --git a/iokit/Kernel/arm/SweetSurface.h b/iokit/Kernel/arm/SweetSurface.h
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch:55:index a2991e0..5b74320 100644
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-56---- a/iokit/Kernel/arm/SweetSurface.h
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-57-+++ b/iokit/Kernel/arm/SweetSurface.h
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-58-@@ -46,9 +46,10 @@ public:
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-59- 	uint32_t                  wrapDelta;    /* wrapped client memory: where it starts in its first page */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-60- 	bool                      wrapped;      /* memory is a prepared range of a task (IOSurfaceWrapClient*) */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-61- 	bool                      gpuPool;      /* topaz GPU: memory from the GPU pool below 4 GiB (scanoutPhys = its address) */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-62-+	uint64_t                  poolSize;     /* bytes taken from the GPU pool (allocSize and a guard) */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-63- 	uint32_t                  drawn;        /* topaz GPU: last submission naming this surface (RedwoodGPU.cpp) */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-64- 
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-65--	bool init() APPLE_KEXT_OVERRIDE { scanoutPhys = 0; scanoutSlot = -1; values = NULL; purgeable = 0; wrapDelta = 0; wrapped = false; drawn = 0; gpuPool = false; return OSObject::init(); }
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-66-+	bool init() APPLE_KEXT_OVERRIDE { scanoutPhys = 0; scanoutSlot = -1; values = NULL; purgeable = 0; wrapDelta = 0; wrapped = false; drawn = 0; gpuPool = false; poolSize = 0; return OSObject::init(); }
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-67- 	void free() APPLE_KEXT_OVERRIDE;
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-68- 
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-69- 	/* Kernel address of the pixels (mapped on first use), or 0. */
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-70--- 
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-71-2.43.0
+xnu/patches/0932-topaz-private-GPU-pool-surfaces-get-64-rows-of-guard.patch-72-
+--
+xnu/patches/0998-citrus-fb-nohw.patch-38--	fVig0 = (volatile uint32_t *)ml_io_map(0x05e05000, 0x1000);
+xnu/patches/0998-citrus-fb-nohw.patch-39--	fCtl0 = (volatile uint32_t *)ml_io_map(0x05e02000, 0x1000);
+xnu/patches/0998-citrus-fb-nohw.patch-40-+	fVig0 = (volatile uint32_t *)(sweet_fb_hw(1) ? ml_io_map(0x05e05000, 0x1000) : 0);
+xnu/patches/0998-citrus-fb-nohw.patch-41-+	fCtl0 = (volatile uint32_t *)(sweet_fb_hw(1) ? ml_io_map(0x05e02000, 0x1000) : 0);
+xnu/patches/0998-citrus-fb-nohw.patch-42- 	topaz_adreno_init();
+xnu/patches/0998-citrus-fb-nohw.patch-43-+	sweet_touch_init();
+xnu/patches/0998-citrus-fb-nohw.patch-44- 	setProperty("RedwoodWaitsForGPU", true);         /* present() waits for the GPU (eagl.c reads it) */
+xnu/patches/0998-citrus-fb-nohw.patch-45--	fDsi = (volatile uint8_t *)ml_io_map(0x05e94000, 0x1000);
+xnu/patches/0998-citrus-fb-nohw.patch-46-+	fDsi = (volatile uint8_t *)(sweet_fb_hw(4) ? ml_io_map(0x05e94000, 0x1000) : 0);
+xnu/patches/0998-citrus-fb-nohw.patch-47- 	fDsiBuf = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0998-citrus-fb-nohw.patch-48- 	    kIODirectionInOut | kIOMemoryPhysicallyContiguous, page_size, 0x00000000fffff000ull);
+xnu/patches/0998-citrus-fb-nohw.patch-49- 	fDsiBufPhys = fDsiBuf ? fDsiBuf->getPhysicalSegment(0, NULL, kIOMemoryMapperNone) : 0;
+xnu/patches/0998-citrus-fb-nohw.patch-50-@@ -400,7 +414,7 @@ AppleCLCD::start(IOService *provider)
+xnu/patches/0998-citrus-fb-nohw.patch-51- 	}
+xnu/patches/0998-citrus-fb-nohw.patch-52- 	OSSafeReleaseNULL(accel);
+xnu/patches/0998-citrus-fb-nohw.patch-53- 	/* dpu sm6115 catalog: intf_1 at mdp+0x6a800, mdp at 0x5e01000 */
+xnu/patches/0998-citrus-fb-nohw.patch-54--	fIntf1 = (volatile uint32_t *)ml_io_map(0x05e6b000, 0x1000);
+xnu/patches/0998-citrus-fb-nohw.patch-55-+	fIntf1 = (volatile uint32_t *)(sweet_fb_hw(2) ? ml_io_map(0x05e6b000, 0x1000) : 0);
+xnu/patches/0998-citrus-fb-nohw.patch-56- 	if (fIntf1 != NULL) {
+xnu/patches/0998-citrus-fb-nohw.patch-57- 		volatile uint32_t *r = fIntf1 + 0x800 / 4;
+xnu/patches/0998-citrus-fb-nohw.patch-58- 		r[0x0a8 / 4] = 0x3;     /* FRAME_LINE_COUNT_EN */
+xnu/patches/0998-citrus-fb-nohw.patch-59-@@ -413,13 +427,15 @@ AppleCLCD::start(IOService *provider)
+xnu/patches/0998-citrus-fb-nohw.patch-60- 		IOLog("SWEET FB: MDP VIG0 src %#x stride %u (boot), direct scanout ready\n",
+xnu/patches/0998-citrus-fb-nohw.patch-61- 		    fBootSrc, fBootStride);
+xnu/patches/0998-citrus-fb-nohw.patch-62- 		sweet_scanout_set_geometry(fWidth, fHeight, fLogicalW, fLogicalH);
+xnu/patches/0998-citrus-fb-nohw.patch:63:-		vm_size_t fsz = (vm_size_t)fRowBytes * fHeight;
+xnu/patches/0998-citrus-fb-nohw.patch-64--		for (int i = 0; i < 2; i++) {
+xnu/patches/0998-citrus-fb-nohw.patch-65--			fFlip[i] = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0998-citrus-fb-nohw.patch-66--			    kIODirectionInOut | kIOMemoryPhysicallyContiguous, fsz, 0x00000000fffff000ull);
+xnu/patches/0998-citrus-fb-nohw.patch-67--			fFlipPhys[i] = fFlip[i] ? fFlip[i]->getPhysicalSegment(0, NULL, kIOMemoryMapperNone) : 0;
+xnu/patches/0998-citrus-fb-nohw.patch-68--		}
+xnu/patches/0998-citrus-fb-nohw.patch-69--		fFadeOrig = IOBufferMemoryDescriptor::inTaskWithOptions(kernel_task, kIODirectionInOut, fsz, page_size);
+xnu/patches/0998-citrus-fb-nohw.patch-70-+	}
+xnu/patches/0998-citrus-fb-nohw.patch:71:+	vm_size_t fsz = (vm_size_t)fRowBytes * fHeight;
+xnu/patches/0998-citrus-fb-nohw.patch-72-+	for (int i = 0; i < 2; i++) {
+xnu/patches/0998-citrus-fb-nohw.patch-73-+		fFlip[i] = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0998-citrus-fb-nohw.patch-74-+		    kIODirectionInOut | kIOMemoryPhysicallyContiguous, fsz, 0x00000000fffff000ull);
+xnu/patches/0998-citrus-fb-nohw.patch-75-+		fFlipPhys[i] = fFlip[i] ? fFlip[i]->getPhysicalSegment(0, NULL, kIOMemoryMapperNone) : 0;
+xnu/patches/0998-citrus-fb-nohw.patch-76-+	}
+xnu/patches/0998-citrus-fb-nohw.patch-77-+	fFadeOrig = IOBufferMemoryDescriptor::inTaskWithOptions(kernel_task, kIODirectionInOut, fsz, page_size);
+xnu/patches/0998-citrus-fb-nohw.patch-78-+	if (fVig0 != NULL && fCtl0 != NULL) {
+xnu/patches/0998-citrus-fb-nohw.patch-79- 		fCons = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
+xnu/patches/0998-citrus-fb-nohw.patch-80- 		    kIODirectionInOut | kIOMemoryPhysicallyContiguous, fsz, 0x00000000fffff000ull);
+xnu/patches/0998-citrus-fb-nohw.patch-81- 		if (fFlip[0] == NULL || fFlip[1] == NULL || fFadeOrig == NULL) {
+xnu/patches/0998-citrus-fb-nohw.patch-82-@@ -853,7 +868,7 @@ AppleCLCD::directEligible(const uint8_t *rec, SweetSurface **held)
+xnu/patches/0998-citrus-fb-nohw.patch-83- 			layer = layer < 0 ? (int)i : -2;
+xnu/patches/0998-citrus-fb-nohw.patch-84- 		}
+xnu/patches/0998-citrus-fb-nohw.patch-85- 	}
+xnu/patches/0998-citrus-fb-nohw.patch-86--	return layer >= 0 && held[layer] != NULL && held[layer]->gpuPool && !fPowerOff && !fConsShown;
+xnu/patches/0998-citrus-fb-nohw.patch-87-+	return fCtl0 != NULL && layer >= 0 && held[layer] != NULL && held[layer]->gpuPool && !fPowerOff && !fConsShown;
+xnu/patches/0998-citrus-fb-nohw.patch-88- }
+xnu/patches/0998-citrus-fb-nohw.patch-89- 
+xnu/patches/0998-citrus-fb-nohw.patch-90- void
+xnu/patches/0998-citrus-fb-nohw.patch-91-@@ -876,7 +891,7 @@ AppleCLCD::presenter(void)
+xnu/patches/0998-citrus-fb-nohw.patch-92- 		memcpy(rec, fQRec[fQFirst], sizeof(rec));
+xnu/patches/0998-citrus-fb-nohw.patch-93- 		memcpy(held, fQHeld[fQFirst], sizeof(held));
+xnu/patches/0998-citrus-fb-nohw.patch-94- 		IOLockUnlock(fQLock);
+xnu/patches/0998-citrus-fb-nohw.patch-95--		if (directEligible(rec, held)) {
+xnu/patches/0998-citrus-fb-nohw.patch-96-+		if (fCtl0 == NULL || directEligible(rec, held)) {
+xnu/patches/0998-citrus-fb-nohw.patch-97- 			showDirect(rec, held);
+xnu/patches/0998-citrus-fb-nohw.patch-98- 		} else {
+xnu/patches/0998-citrus-fb-nohw.patch-99- 			showPending(rec, held);
+xnu/patches/0998-citrus-fb-nohw.patch-100-@@ -904,7 +919,7 @@ AppleCLCD::showDirect(const uint8_t *rec, SweetSurface **heldIn)
+xnu/patches/0998-citrus-fb-nohw.patch-101- 		sweet_hold_set(dropped, false);
+xnu/patches/0998-citrus-fb-nohw.patch-102- 		uint64_t waited = mach_absolute_time(), wns = 0;  /* (present waits for the GPU too) */
+xnu/patches/0998-citrus-fb-nohw.patch-103- 		present(rec);
+xnu/patches/0998-citrus-fb-nohw.patch-104--		for (int t = 0; t < 250 && (fCtl0[0x18 / 4] & 0x20001) != 0; t++) {
+xnu/patches/0998-citrus-fb-nohw.patch-105-+		for (int t = 0; fCtl0 != NULL && t < 250 && (fCtl0[0x18 / 4] & 0x20001) != 0; t++) {
+xnu/patches/0998-citrus-fb-nohw.patch-106- 			IODelay(100);                           /* until the MDP has latched it */
+xnu/patches/0998-citrus-fb-nohw.patch-107- 		}
+xnu/patches/0998-citrus-fb-nohw.patch-108- 		absolutetime_to_nanoseconds(mach_absolute_time() - waited, &wns);
+xnu/patches/0998-citrus-fb-nohw.patch-109-@@ -1219,8 +1234,12 @@ void
+xnu/patches/0998-citrus-fb-nohw.patch-110- AppleCLCD::flipBack(void)
+xnu/patches/0998-citrus-fb-nohw.patch-111- {
+xnu/patches/0998-citrus-fb-nohw.patch-112- 	uint32_t idx = fFlipIdx ^ 1;
+xnu/patches/0998-citrus-fb-nohw.patch-113--	sweet_dcache_clean((vm_offset_t)(uintptr_t)fFlip[idx]->getBytesNoCopy(), (unsigned)fFlip[idx]->getLength());
+xnu/patches/0998-citrus-fb-nohw.patch:114:-	scanFrom(fFlipPhys[idx], fRowBytes);
+xnu/patches/0998-citrus-fb-nohw.patch-115-+	if (fVig0 != NULL && fCtl0 != NULL) {
+xnu/patches/0998-citrus-fb-nohw.patch-116-+		sweet_dcache_clean((vm_offset_t)(uintptr_t)fFlip[idx]->getBytesNoCopy(), (unsigned)fFlip[idx]->getLength());
+xnu/patches/0998-citrus-fb-nohw.patch:117:+		scanFrom(fFlipPhys[idx], fRowBytes);
+xnu/patches/0998-citrus-fb-nohw.patch-118-+	} else {
+xnu/patches/0998-citrus-fb-nohw.patch:119:+		memcpy((void *)fPixels, fFlip[idx]->getBytesNoCopy(), (size_t)fRowBytes * fHeight);
+xnu/patches/0998-citrus-fb-nohw.patch-120-+	}
+xnu/patches/0998-citrus-fb-nohw.patch-121- 	fFlipIdx = idx;
+xnu/patches/0998-citrus-fb-nohw.patch-122- }
+xnu/patches/0998-citrus-fb-nohw.patch-123- 
+xnu/patches/0998-citrus-fb-nohw.patch-124-@@ -1343,8 +1362,13 @@ AppleCLCD::present(const uint8_t *rec)
+xnu/patches/0998-citrus-fb-nohw.patch-125- 	 * flip, like the direct path. Composing into the scanned, uncached boot
+xnu/patches/0998-citrus-fb-nohw.patch-126- 	 * framebuffer showed every multi-layer frame (dims, apps) drawn top-down.
+xnu/patches/0998-citrus-fb-nohw.patch-127- 	 */
+xnu/patches/0998-citrus-fb-nohw.patch-128--	uint8_t *dst = fFlip[0] != NULL ? backBuffer() : (uint8_t *)fPixels;
+xnu/patches/0998-citrus-fb-nohw.patch-129--	if (fFlip[0] == NULL && fVig0 != NULL && fScanPhys != fBootSrc) {
+xnu/patches/0998-citrus-fb-nohw.patch-130-+	uint32_t nlayers = 0;
+xnu/patches/0998-citrus-fb-nohw.patch-131-+	for (uint32_t i = 0; i < SWEET_FB_LAYERS; i++) {
+xnu/patches/0998-citrus-fb-nohw.patch-132-+		if ((mask & (1u << i)) && get32(rec, 0x54 + 4 * i) != 0) nlayers++;
+xnu/patches/0998-citrus-fb-nohw.patch-133-+	}
+xnu/patches/0998-citrus-fb-nohw.patch-134-+	bool useFlip = (fFlip[0] != NULL) && (fVig0 != NULL || nlayers > 1);
+xnu/patches/0998-citrus-fb-nohw.patch-135-+	uint8_t *dst = useFlip ? backBuffer() : (uint8_t *)fPixels;
+xnu/patches/0998-citrus-fb-nohw.patch-136-+	if (!useFlip && fVig0 != NULL && fScanPhys != fBootSrc) {
+xnu/patches/0998-citrus-fb-nohw.patch-137- 		scanFrom(fBootSrc, fBootStride);
+xnu/patches/0998-citrus-fb-nohw.patch-138- 	}
+xnu/patches/0998-citrus-fb-nohw.patch-139- 
+xnu/patches/0998-citrus-fb-nohw.patch-140-@@ -1424,15 +1448,25 @@ AppleCLCD::present(const uint8_t *rec)
+xnu/patches/0998-citrus-fb-nohw.patch-141- 			src = 0;
+xnu/patches/0998-citrus-fb-nohw.patch-142- 		}
+xnu/patches/0998-citrus-fb-nohw.patch-143- 		if (src != 0 && bpe == 4) {
+xnu/patches/0998-citrus-fb-nohw.patch-144--			for (int32_t y = 0; y < h; y++) {
+xnu/patches/0998-citrus-fb-nohw.patch:145:-				memcpy((void *)(dst + (uint64_t)(dy + y) * fRowBytes + (uint64_t)dx * 4),
+xnu/patches/0998-citrus-fb-nohw.patch-146--				    (const void *)(src + s->offset + (uint64_t)(sy + y) * s->bytesPerRow + (uint64_t)sx * 4),
+xnu/patches/0998-citrus-fb-nohw.patch-147--				    (size_t)w * 4);
+xnu/patches/0998-citrus-fb-nohw.patch-148-+			if (!s->gpuPool) {
+xnu/patches/0998-citrus-fb-nohw.patch-149-+				sweet_dcache_flush((vm_offset_t)(src + s->offset + (uint64_t)sy * s->bytesPerRow),
+xnu/patches/0998-citrus-fb-nohw.patch-150-+				    (unsigned)((uint64_t)h * s->bytesPerRow));
+xnu/patches/0998-citrus-fb-nohw.patch-151-+			}
+xnu/patches/0998-citrus-fb-nohw.patch:152:+			if (dx == 0 && sx == 0 && (uint32_t)w == fWidth && s->bytesPerRow == fRowBytes) {
+xnu/patches/0998-citrus-fb-nohw.patch:153:+				memcpy((void *)(dst + (uint64_t)dy * fRowBytes),
+xnu/patches/0998-citrus-fb-nohw.patch-154-+				    (const void *)(src + s->offset + (uint64_t)sy * s->bytesPerRow),
+xnu/patches/0998-citrus-fb-nohw.patch:155:+				    (size_t)h * fRowBytes);
+xnu/patches/0998-citrus-fb-nohw.patch-156-+			} else {
+xnu/patches/0998-citrus-fb-nohw.patch-157-+				for (int32_t y = 0; y < h; y++) {
+xnu/patches/0998-citrus-fb-nohw.patch:158:+					memcpy((void *)(dst + (uint64_t)(dy + y) * fRowBytes + (uint64_t)dx * 4),
+xnu/patches/0998-citrus-fb-nohw.patch-159-+					    (const void *)(src + s->offset + (uint64_t)(sy + y) * s->bytesPerRow + (uint64_t)sx * 4),
+xnu/patches/0998-citrus-fb-nohw.patch-160-+					    (size_t)w * 4);
+xnu/patches/0998-citrus-fb-nohw.patch-161-+				}
+xnu/patches/0998-citrus-fb-nohw.patch-162- 			}
+xnu/patches/0998-citrus-fb-nohw.patch-163- 		}
+xnu/patches/0998-citrus-fb-nohw.patch-164- 		s->release();
+xnu/patches/0998-citrus-fb-nohw.patch-165- 	}
+xnu/patches/0998-citrus-fb-nohw.patch-166--	if (fFlip[0] != NULL) {
+xnu/patches/0998-citrus-fb-nohw.patch-167-+	if (useFlip) {
+xnu/patches/0998-citrus-fb-nohw.patch-168- 		flipBack();
+xnu/patches/0998-citrus-fb-nohw.patch-169- 	}
+xnu/patches/0998-citrus-fb-nohw.patch-170- }

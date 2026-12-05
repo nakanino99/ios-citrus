@@ -1,0 +1,155 @@
+SWEET USB: setup 21 43 000e 0000 len 0
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 672 frames in 5 s (line 1930, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 317 frames in 5 s (line 1353, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 318 frames in 5 s (line 902, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 316 frames in 5 s (line 1380, te_en 0x1)
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 317 frames in 5 s (line 129, te_en 0x1)
+ktriage_register_subsystem_strings: set subsystem 8 strings
+calling mpo_policy_init for AMFI
+Security policy loaded: SWEET built-in Mobile File Integrity (AMFI)
+SWEET AMFI: platform binary policy registered (0)
+calling mpo_policy_init for Sandbox
+Security policy loaded: SWEET permissive sandbox stand-in (Sandbox)
+SWEET Sandbox: permissive policy registered (0)
+SWEET HFS: hfs-627.100.6 registered
+mcache: 4 CPU(s), 64 bytes CPU cache line size
+mbinit: done [64 MB total pool size, (42/21) split]
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+skip attaching fsw to lo0 using legacy TX modelifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+SWEET SD: driver rev rw-default-1 (rw=1)
+SWEET SD: "iosroot": first sector 0x800, 30435 MiB, read-write
+BSD root: sdroot0, major 1, minor 0
+jnl: b(1, 0): replay_journal: from: 3169280 to: 3404288 (joffset 0x82000)
+jnl: b(1, 0): journal replay done.
+hfs: mounted iOSRoot on device b(1, 0)
+SWEET: root volume is not authenticated (error 25); continuing unsealed
+No POST boot-arg set.
+load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+VM Swap Subsystem is ON
+load_init_program: attempting to load /sbin/launchd
+shared_region: 0xe5cda57e531b9075 [1(launchd)] check_np(0x16d36bbc0) vm_shared_region_start_address() failed
+SWEET Sandbox: launchd op 2
+Darwin Ignition Sequence Version 1.0.0: Tue Jul  2 20:41:23 PDT 2024; root:libignition-51~1974/libignition_core/RELEASE_ARM64
+libignition: 1: arguments           :
+libignition: 1:   ignition level    : 0x1
+libignition: 1:   force dylib root  : 0x0
+libignition: 1:   halt after stage  : n/a
+libignition: 1: ignition blob not available
+libignition: 1: configuration         :
+libignition: 1:   program             : launchd
+libignition: 1:   os environment      : n/a
+libignition: 1:   rd                  : sdroot0
+libignition: 1:   arp0                : n/a
+libignition: 1:   rp                  : n/a
+libignition: 1:   pivot src           : n/a
+libignition: 1:   root ramdisk        : 0x0
+libignition: 1:   restore             : 0x0
+libignition: 1:   root device info    : 0x0
+libignition: 1:   can haz debugger    : 0x1
+libignition: 1:   rootfs mount flags  : 0x480d000
+libignition: 1:   ecid                : 0x0
+libignition: 1:   hardware target     : d22ap
+libignition: 1:   initproc            : 0x1
+libignition: 1:   single user         : 0x0
+libignition: 1:   userspace reboot    : 0x0
+libignition: 1:   secure boot level   : 0x0
+libignition: 1:   os version          : n/a
+libignition: 1: parameters          :
+libignition: 1:   version           : 0x1
+libignition: 1:   argc              : 0x1
+libignition: 1:   log fd            : 0xffffffffffffffff
+libignition: 1:   platform          : 0x2
+libignition: 1: boot spec           :
+libignition: 1:   name              : local
+libignition: 1:   stage count       : 0x7
+libignition: 1:        hello: commence primary ignition
+libignition: 1:        hello: hello from launchd.1
+libignition: 1:      preboot: ignition level insufficient: actual = 1, required >= 2
+libignition: 1: cryptex1 sniff: ignition level insufficient: actual = 1, required >= 2
+libignition: 1:        graft: ignition level insufficient: actual = 1, required >= 3
+libignition: 1: select os cryptex path: ignition level insufficient: actual = 1, required >= 3
+libignition: 1:  dylib_cache: discovering shared library cache
+libignition: 1:  dylib_cache: finding shared cache on system volume: ignition level = 1, search root fd = 4, subpath = System/Library/Caches/com.apple.dyld/
+libignition: 1:  dylib_cache: opened shared cache directory: /System/Library/Caches/com.apple.dyld
+libignition: 1:      goodbye: ignition sequence complete
+shared_region: 0xe5cda57e531b9075 [1(launchd)] check_np(0x16d36b150) vm_shared_region_start_address() failed
+TopazGPU: powered: RBBM_STATUS 00000001
+TopazGPU: zap: loaded from /usr/share/firmware/topaz/ (6860 + 2096 bytes)
+TopazGPU: zap: metadata at 0x90000000
+TopazGPU: zap: PIL_SHUTDOWN skipped
+TopazGPU: zap: calling PIL_INIT_IMAGE (pa 0x90000000)
+TopazGPU: zap: init_image and mem_setup ok, copying the segment
+TopazGPU: zap auth_and_reset: 0/0
+TopazGPU: smmu: tables
+TopazGPU: SMMU TTBR0 0000000090010000 SCTLR 000000e0 TCR 00800020 TCR2 00000061 IDR0 4c017e04 IDR2 00005511 sCR0 00280406 (identity)
+TopazGPU: cp: SQE 32304 bytes, allocating ring
+TopazGPU: cp: SQE at GPU 0x90020000, ring 0x90030000
+TopazGPU: CP up (ME_INIT, SET_SECURE_MODE 0), core 600 MHz
+TopazGPU: Adreno 610 ready, RedwoodGPU published
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304375:'dyld_shared_cache_arm64'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304e15:'dyld_shared_cache_arm64.01'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579863035a5:'dyld_shared_cache_arm64.02'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304265:'dyld_shared_cache_arm64.03'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304155:'dyld_shared_cache_arm64.04'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304045:'dyld_shared_cache_arm64.05'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303f35:'dyld_shared_cache_arm64.06'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303e25:'dyld_shared_cache_arm64.07'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303495:'dyld_shared_cache_arm64.08'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303275:'dyld_shared_cache_arm64.09'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303d15:'dyld_shared_cache_arm64.10'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303c05:'dyld_shared_cache_arm64.11'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579863057a5:'dyld_shared_cache_arm64.12'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986305585:'dyld_shared_cache_arm64.13'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986305475:'dyld_shared_cache_arm64.14'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986305365:'dyld_shared_cache_arm64.15'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303165:'dyld_shared_cache_arm64.16'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986305255:'dyld_shared_cache_arm64.17'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986305145:'dyld_shared_cache_arm64.18'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986305035:'dyld_shared_cache_arm64.19'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304f25:'dyld_shared_cache_arm64.20'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986306135:'dyld_shared_cache_arm64.21'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986306025:'dyld_shared_cache_arm64.22'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986303055:'dyld_shared_cache_arm64.23'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579863024a5:'dyld_shared_cache_arm64.24'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986306355:'dyld_shared_cache_arm64.25'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986306245:'dyld_shared_cache_arm64.26'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c65b5:'dyld_shared_cache_arm64.27.dylddata'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c6e35:'dyld_shared_cache_arm64.28.dyldlinkedit'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c6d25:'dyld_shared_cache_arm64.29'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579863048c5:'dyld_shared_cache_arm64.30'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579863047b5:'dyld_shared_cache_arm64.31'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda57986304595:'dyld_shared_cache_arm64.32'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c9695:'dyld_shared_cache_arm64.33'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c9585:'dyld_shared_cache_arm64.34'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c9475:'dyld_shared_cache_arm64.35'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c6c15:'dyld_shared_cache_arm64.36'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c6b05:'dyld_shared_cache_arm64.37'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c69f5:'dyld_shared_cache_arm64.38'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c68e5:'dyld_shared_cache_arm64.39'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c9365:'dyld_shared_cache_arm64.40'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c9255:'dyld_shared_cache_arm64.41.dylddata'): not in trust cache
+shared_region: 0xe5cda57e531b9075 [1(launchd)] map(0xe5cda579862c67d5:'dyld_shared_cache_arm64.42.dyldlinkedit'): not in trust cache
+SWEET KEYS: hb pon=0/1 gpio=0x1/1 st=0x1 now=000
+SWEET INTF1: 315 frames in 5 s (line 2367, te_en 0x1)
+SWEET Sandbox: launchd op 4
+com.apple.xpc.launchd|1969-12-31 16:00:41.177722 <Notice>: hello
+com.apple.xpc.launchd|1969-12-31 16:00:41.195714 <Error>: Could not opt into 50 MB Jetsam high watermark: 22: Invalid argument
+com.apple.xpc.launchd|1969-12-31 16:00:41.196083 <Notice>: Darwin Bootstrapper Version 7.0.0: Thu Feb  1 20:33:09 PST 2024; root:libxpc_executables-2462.140.4.702.1~1/launchd/RELEASE_ARM64
+com.apple.xpc.launchd|1969-12-31 16:00:41.196303 <Notice>: boot-args = debug=0xc serial=3 cpus=4 keepsyms=1 rd=sdroot0 sdroot=iosroot sdrw=1 rootrw=1 unentitled_ios_sim_launch=1 ignition_level=1 launchd_unsecure_cache=1 wdt=-1 sweetusb=2 sweetusbpwr=1 sweetusbphy=1 sweetusbraw=1 sweetusbsync=1 sweetusbutmi=1 sweetfb_native=1 sweetfb_hw=6 sweetfb_pooldef=1 gpu_fbpool=1 gpu=1 gpu_midmem=0 gpu_mhz=600 sweettouch=2 sweettouchirq=1 sweetlog=TOPAZ,Redwood,GPU,FB,backboard,USB,FPS sweetfb_hz=60 sweetfb_noconsole=1 sweetfps=1 sweetzombierel=2 sweetusbnet=1
+com.apple.xpc.launchd|1969-12-31 16:00:41.238556 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|1969-12-31 16:00:41.255501 (system) <Notice>: created
+skip attaching fsw to lo0 using legacy TX modelcom.apple.xpc.launchd|1969-12-31 16:00:41.257049 (mount-phase-1) <Notice>: Doing boot task
+jnl: b(1, 0): flushing fs disk buffer returned 0x19
+SWEET USB: creating ue0 (launchd is running)
+ifnet_attach: All kernel threads created for interface ue0 have been scheduled at least once. Proceeding.
+skip attaching fsw to ue0 using legacy TX modelSWEET USB: ue0 192.168.7.2/24 up (err 0)
